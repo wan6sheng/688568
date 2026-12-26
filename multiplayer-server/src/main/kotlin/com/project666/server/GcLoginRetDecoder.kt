@@ -52,16 +52,16 @@ object GcLoginRetDecoder {
                 3 -> { c.requireWire(wire, 0); failCode = c.readVarint().toInt() }
                 4 -> { c.requireWire(wire, 2); failMessage = c.readString() }
                 5 -> { c.requireWire(wire, 0); rapidCode = c.readVarint().toInt() }
-                6 -> c.readRepeatedNumeric(wire, guids)
+                6 -> c.readRepeatedLong(wire, guids)
                 7 -> { c.requireWire(wire, 2); names += c.readString() }
-                8 -> c.readRepeatedNumeric(wire, professions)
-                9 -> c.readRepeatedNumeric(wire, levels)
-                10 -> c.readRepeatedNumeric(wire, sexes)
-                11 -> c.readRepeatedNumeric(wire, hair)
-                12 -> c.readRepeatedNumeric(wire, face)
-                13 -> c.readRepeatedNumeric(wire, weapon)
-                14 -> c.readRepeatedNumeric(wire, talisman)
-                15 -> c.readRepeatedNumeric(wire, body)
+                8 -> c.readRepeatedInt(wire, professions)
+                9 -> c.readRepeatedInt(wire, levels)
+                10 -> c.readRepeatedInt(wire, sexes)
+                11 -> c.readRepeatedInt(wire, hair)
+                12 -> c.readRepeatedInt(wire, face)
+                13 -> c.readRepeatedInt(wire, weapon)
+                14 -> c.readRepeatedInt(wire, talisman)
+                15 -> c.readRepeatedInt(wire, body)
                 else -> c.skip(wire)
             }
         }
@@ -100,19 +100,23 @@ object GcLoginRetDecoder {
             return data.copyOfRange(pos, end).also { pos = end }
         }
 
-        fun <T : MutableList<Long>> unused() = Unit
-
-        fun <T : MutableList<*>> readRepeatedNumeric(wire: Int, target: T) {
+        fun readRepeatedLong(wire: Int, target: MutableList<Long>) {
             when (wire) {
-                0 -> {
-                    @Suppress("UNCHECKED_CAST")
-                    (target as MutableList<Any>).add(readVarint())
-                }
+                0 -> target += readVarint()
                 2 -> {
                     val packed = Cursor(readBytes())
-                    @Suppress("UNCHECKED_CAST")
-                    val list = target as MutableList<Any>
-                    while (!packed.exhausted()) list.add(packed.readVarint())
+                    while (!packed.exhausted()) target += packed.readVarint()
+                }
+                else -> throw IllegalArgumentException("unsupported repeated numeric wire type $wire")
+            }
+        }
+
+        fun readRepeatedInt(wire: Int, target: MutableList<Int>) {
+            when (wire) {
+                0 -> target += readVarint().toInt()
+                2 -> {
+                    val packed = Cursor(readBytes())
+                    while (!packed.exhausted()) target += packed.readVarint().toInt()
                 }
                 else -> throw IllegalArgumentException("unsupported repeated numeric wire type $wire")
             }
