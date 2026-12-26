@@ -49,3 +49,7 @@ The builders preserve optional-field presence (nullable values) and do not inven
 Set `GAME_TCP_PORT=<port>` when starting the service to enable a separate TCP listener alongside the WebSocket prototype. The TCP listener uses the recovered six-byte game frame and can answer message ID 3 heartbeat requests with message ID 4 responses.
 
 It deliberately closes connections on `CG_LOGIN` (message ID 1): account/token validation, server-side role data, and the full login response are not implemented. It is a protocol transport probe, not yet a compatible private server. The listening port is an operator-selected test port; it is not claimed to be the game's original production port.
+
+## Recovered role request payloads
+
+`RoleRequestMessages.kt` contains payload builders for `CG_CREATE_ROLE` (ID 23) and `CG_SELECT_ROLE` (ID 24), using tags recovered from their client serializers. These IDs are XOR-transformed by the game client; builders only create the Protobuf payload and cannot produce a client-usable frame until the runtime XOR key is recovered.
