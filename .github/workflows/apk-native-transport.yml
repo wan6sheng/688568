@@ -420,6 +420,9 @@ jobs:
           llvm-objdump -d --no-show-raw-insn --start-address=0x46f9e00 --stop-address=0x46fa220 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-caller-0x46fa0e4.asm
           llvm-objdump -d --no-show-raw-insn --start-address=0x4c5a600 --stop-address=0x4c5ac20 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-and-connect-context.asm
           # Collect every nearby branch/call reference to the caller's address and port sources.
+          # Round 68: trace the caller that supplies x1/w2 to the endpoint-capture constructor.
+          grep -n -B18 -A24 -E '(bl|b)[[:space:]]+0x46f99b0([[:space:]]|$)' work/app-code-index.asm > report/NetworkLogic.endpoint-capture-constructor.callers.txt || true
+          grep -n -B18 -A24 -E '(bl|b)[[:space:]]+0x46f98e4([[:space:]]|$)' work/app-code-index.asm > report/NetworkLogic.endpoint-capture-dispatch.callers.txt || true
           llvm-objdump -d --no-show-raw-insn --start-address=0x46f9e00 --stop-address=0x46fa220 work/libil2cpp.so | grep -n -E 'ldr|ldur|str|stur|bl|b[[:space:]]' > report/NetworkLogic.endpoint-writer-caller-register-flow.txt || true
           llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -n -B14 -A12 -E '(bl|b)[[:space:]]+0x4c5a744([[:space:]]|$)' > report/NetworkLogic.endpoint-state-writer.full-xrefs.txt || true
           grep -n -B18 -A12 -E 'bl[[:space:]]+0x4c5a744' work/app-code-index.asm > report/NetworkLogic.endpoint-setter.callers.txt || true
