@@ -130,6 +130,8 @@ jobs:
           llvm-objdump -d --start-address=0x4c59710 --stop-address=0x4c5abc4 work/libil2cpp.so > report/NetworkLogic.socket-connect-path.asm
           for f in report/LoginData.server-list-init.asm report/LoginData.server-list-line-parsers.asm report/LoginData.send-login.asm report/LoginData.login-response-handler.asm report/LoginData.send-select-role.asm report/ReconnectTipController.world-connect-paths.asm report/NetworkLogic.socket-connect-path.asm; do test -s "$f"; done
           llvm-objdump -d --start-address=0x4778a10 --stop-address=0x47790a4 work/libil2cpp.so > report/LoginData.static-constructor.asm
+          llvm-objdump -d --start-address=0x476ddc8 --stop-address=0x476de50 work/libil2cpp.so > report/LoginData.get-StrLoginDataUrl.asm
+          llvm-objdump -d --start-address=0x476de50 --stop-address=0x476ded0 work/libil2cpp.so > report/LoginData.get-LoginDataLocalLen.asm
           llvm-objdump -d --start-address=0x476ddc8 --stop-address=0x476ded0 work/libil2cpp.so > report/LoginData.url-properties.asm
           llvm-objdump -d --start-address=0x4685f40 --stop-address=0x4685ffc work/libil2cpp.so > report/PlatformHelper.server-list-path.asm
           # Find code that initializes/reads LoginData.m_strLoginDataUrl's source global.
