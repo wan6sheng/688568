@@ -88,6 +88,15 @@ jobs:
           # Follow the IL2CPP metadata-usage resolver and the static-field assignment trampoline.
           llvm-objdump -d --start-address=0x53e9d54 --stop-address=0x53e9f40 work/libil2cpp.so > report/MetadataUsage.resolve-and-fallback.asm
           llvm-objdump -d --start-address=0x51c9c38 --stop-address=0x51c9d20 work/libil2cpp.so > report/MetadataUsage.static-field-assignment.asm
+          # Trace the XorCrypto type initializer and runtime class/static-data setup.
+          llvm-objdump -d --start-address=0x763c5e0 --stop-address=0x763c780 work/libil2cpp.so > report/XorCrypto.runtime-class-init.asm
+          llvm-objdump -d --start-address=0x73599c0 --stop-address=0x7359b20 work/libil2cpp.so > report/XorCrypto.static-data-init.asm
+          # The relocated pointer at 0x8711a50 resolves to a type metadata object, not the key string itself.
+          # Dump neighboring relocation targets and the type metadata object for static-field correlation.
+          xxd -g 1 -s 0x8a8e990 -l 0x180 work/libil2cpp.so > report/XorCrypto.type-metadata-object.hex
+          xxd -g 1 -s 0x8a7e500 -l 0x100 work/libil2cpp.so > report/XorCrypto.related-metadata-object-1.hex
+          xxd -g 1 -s 0x8a04278 -l 0x100 work/libil2cpp.so > report/XorCrypto.related-metadata-object-2.hex
+          grep -iE '8a9a990|8a7f500|8a05278|8711a50' report/dynamic-relocations.txt > report/XorCrypto.static-data-relocations.txt || true
           llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716ab0 work/libil2cpp.so > report/BitConverter.short-int-and-network-order.asm
           llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
           for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
