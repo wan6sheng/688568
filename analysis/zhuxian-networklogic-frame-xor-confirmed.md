@@ -56,3 +56,9 @@ Do not claim full client compatibility yet. The following remain open:
 - required login-to-scene packet order and all mandatory scene bootstrap messages.
 
 The previously built Ktor WebSocket room prototype is still not an original-client-compatible server. This report establishes the game's outer TCP packet structure, not the full game server.
+
+## Additional XOR key initialization finding (run 21)
+
+The `XorCrypto` static constructor does not embed a literal byte array at the XOR loop. It obtains an ASCII `Encoding`, reads a string from another static field (global static-storage address `0x8711a50` in this build), converts that string with `Encoding.ASCII.GetBytes`, stores the resulting byte array in `s_Key`, and stores the array length in `s_KeySize`.
+
+This confirms that the repeating XOR key is an ASCII string sourced from another game static field. The source field's owning type, its runtime value, and the initialization path/value are still unresolved. Do not treat the static-storage address as a usable key or hardcode a guessed string.
