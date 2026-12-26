@@ -12,7 +12,7 @@ class GcEnterSceneDecoderTest {
             0x18, 0x03,             // sceneInstanceCount
             0x35, 0x00, 0x00, 0xC0.toByte(), 0x3F, // posX = 1.5f
             0x3D, 0x00, 0x00, 0x20, 0x40,         // posZ = 2.5f
-            0x45, 0x00, 0x00, 0x80.toByte(), 0xBF // posY = -1.0f
+            0x45, 0x00, 0x00, 0x80.toByte(), 0xBF.toByte() // posY = -1.0f
         )
         val decoded = GcEnterSceneDecoder.decode(payload)
         assertEquals(1, decoded.sceneClass)
