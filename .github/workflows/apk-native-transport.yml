@@ -434,6 +434,17 @@ jobs:
           grep -n -B5 -A8 -E 'bl[[:space:]]+0x4c5a744|bl[[:space:]]+0x4c5a930' work/app-code-index.asm > report/NetworkLogic.connect-entry.callers.txt || true
           grep -n -B5 -A8 -E 'bl[[:space:]]+0x77a565c' work/app-code-index.asm > report/ServerList.field-conversion.callers.txt || true
           for f in report/SocketAPI.Connect.downstream-helper.asm report/SocketAPI.address-conversion.asm report/SocketAPI.endpoint-helper.asm report/ServerList.field-conversion-helper.asm report/NetworkLogic.endpoint-string-helper.asm; do test -s "$f"; done
+      - name: Trace the two endpoint-capture dispatch callers (round 69)
+        run: |
+          set -euo pipefail
+          # Capture complete neighborhoods around the two direct tail-branch call sites found in round 68.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x41bf300 --stop-address=0x41bf680 work/libil2cpp.so > report/EndpointDispatch.caller-0x41bf644.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x41c0c00 --stop-address=0x41c0f40 work/libil2cpp.so > report/EndpointDispatch.caller-0x41c0eb0.asm
+          # Search for direct references to the containing routines and nearby dispatch targets.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B16 -A20 -E '(bl|b)[[:space:]]+0x41bf[0-9a-f]+([[:space:]]|$)' > report/EndpointDispatch.caller-0x41bf.references.txt || true
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B16 -A20 -E '(bl|b)[[:space:]]+0x41c0[0-9a-f]+([[:space:]]|$)' > report/EndpointDispatch.caller-0x41c0.references.txt || true
+          # Preserve the endpoint register setup and any nearby metadata/method-id loads.
+          for f in report/EndpointDispatch.caller-0x41bf644.asm report/EndpointDispatch.caller-0x41c0eb0.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
