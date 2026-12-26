@@ -160,6 +160,36 @@ jobs:
           print("JADX source matches:", len(hits))
           PY
 
+
+      - name: Capture focused SDK source context
+        run: |
+          python3 - <<'PY'
+          import os, re
+          root = "work/jadx/sources"
+          targets = {
+            "SDKService.java": ["DoLogin", "GetPlayerInfo", "QueryRoleList", "BeginEnterGameServer", "setGameUserInfo"],
+            "DownloadParams.java": ["recharge/check", "currentDomain", "sMinorTips"],
+            "a.java": ["getRolesWithServerId", "redeemCodeVerifyWithRoleId"],
+            "b.java": ["/c/api/get/roles", "getRoles"],
+            "GCodeManager.java": ["redeemCodeVerifyWithRoleId"],
+          }
+          out = []
+          for base, _, files in os.walk(root):
+            for fn in files:
+              if fn not in targets: continue
+              p = os.path.join(base, fn)
+              try: lines = open(p, encoding="utf-8", errors="replace").read().splitlines()
+              except OSError: continue
+              pats = [re.compile(re.escape(x), re.I) for x in targets[fn]]
+              for i, line in enumerate(lines):
+                if any(rx.search(line) for rx in pats):
+                  lo, hi = max(0, i-8), min(len(lines), i+12)
+                  out.append("\\n===== " + p + ":" + str(i+1) + " =====\\n" + "\\n".join(f"{n+1}: {lines[n]}" for n in range(lo,hi)))
+          os.makedirs("report", exist_ok=True)
+          open("report/focused-sdk-context.txt","w").write("\\n".join(out))
+          print("Focused source excerpts:", len(out))
+          PY
+
       - name: Upload static triage report
         uses: actions/upload-artifact@v4
         with:
