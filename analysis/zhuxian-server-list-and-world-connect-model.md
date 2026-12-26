@@ -62,3 +62,12 @@ The primary `LoginData.ServerListData.GetDataFormLine` parser calls `System.Stri
 The `GetIPV6FormLine` parser uses a separate tab-delimited record with at least two columns: column 0 is the `serverIndex` and column 1 is the IPv6 address. It associates that IPv6 value with the matching server record. The metadata enum includes a distinct `SERVERLIST_IPV6` parsing state, and the string table contains the section marker `[serverlistipv6]`.
 
 The server-list parser also declares separate sections for hot servers, normal servers, test servers, forced updates, recharge-ignore values, order-server data and other configuration. The exact source URL and local-file fallback are being checked in run 29.
+
+## Server-list URL and local fallback path (run 29)
+
+- `LoginData.get_StrLoginDataUrl` returns the `LoginData.m_strLoginDataUrl` static field (static-field offset `0xA0`).
+- `LoginData.get_LoginDataLocalLen` returns `m_LoginDataLocalLen` (offset `0x98`); the `LoginData` static constructor initializes this length to `12`.
+- The same static constructor assigns `m_strLoginDataUrl` from a separate global static string reference. The URL value itself is not a literal in the captured constructor range, so its exact runtime value and source remain unresolved.
+- `PlatformHelper._getServerListPath` calls the Android platform bridge `AndroidHelper.platformHelper` using the `getServerListPath` operation. The string table also contains the suffix `/ServerList.txt`. This is a local server-list path/fallback mechanism, distinct from the remote `LoginDataUrl`.
+
+The server-list acquisition URL is therefore still not a confirmed public endpoint. Do not substitute SDK development API hosts or the game-world TCP address for it.
