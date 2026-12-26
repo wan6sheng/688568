@@ -59,7 +59,14 @@ jobs:
           llvm-objdump -d -j .plt work/libil2cpp.so > report/native-plt.asm
           llvm-objdump -d --start-address=0x82a3f54 --stop-address=0x82a40dc work/libil2cpp.so > report/ReadZStream.WriteZStream.asm
           llvm-objdump -d --start-address=0x82a4138 --stop-address=0x82a4180 work/libil2cpp.so > report/NativeSocketExports.asm
-          for f in report/native-plt.asm report/ReadZStream.WriteZStream.asm report/NativeSocketExports.asm; do test -s "$f"; done
+          llvm-objdump -d --start-address=0x833cdb8 --stop-address=0x833ce80 work/libil2cpp.so > report/native-symbol-resolver.asm
+          llvm-objdump -d --start-address=0x833bb28 --stop-address=0x833bc20 work/libil2cpp.so > report/native-delegate-invoker.asm
+          llvm-objdump -d --start-address=0x8352814 --stop-address=0x83528c0 work/libil2cpp.so > report/read-zstream-callback.asm
+          llvm-objdump -d --start-address=0x83562a0 --stop-address=0x8356350 work/libil2cpp.so > report/write-zstream-callback.asm
+          llvm-objdump -d --start-address=0x82a40dc --stop-address=0x82a4138 work/libil2cpp.so > report/write-zstream-finalize.asm
+          llvm-objdump -s --start-address=0x1313370 --stop-address=0x13133a0 work/libil2cpp.so > report/native-socket-symbol-name.txt
+          llvm-objdump -s --start-address=0x1305370 --stop-address=0x1305450 work/libil2cpp.so >> report/native-socket-symbol-name.txt
+          for f in report/native-plt.asm report/ReadZStream.WriteZStream.asm report/NativeSocketExports.asm report/native-symbol-resolver.asm report/native-delegate-invoker.asm report/read-zstream-callback.asm report/write-zstream-callback.asm report/write-zstream-finalize.asm report/native-socket-symbol-name.txt; do test -s "$f"; done
       - name: Disassemble recovered native method RVAs
         run: |
           set -euo pipefail
