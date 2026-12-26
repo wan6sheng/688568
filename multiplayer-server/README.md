@@ -20,3 +20,16 @@ The server responds with welcome, player_joined, player_moved, player_left, chat
 
 ## Important scope
 This is a generic multiplayer networking prototype, not a recreation of the game's proprietary server. It has in-memory sessions only (state resets on restart), no account system, no persistence, no authoritative combat/inventory/economy, and no original-client protocol compatibility yet. Do not expose it publicly as-is: add TLS termination, authentication, rate limits, input validation, persistence and operational monitoring first. The game client must be adapted to this documented test protocol before it can connect.
+
+## Recovered game packet codec (early implementation)
+
+`GamePacketCodec` now implements the confirmed outer frame from the matching 2.1198.0 client:
+
+- 4-byte big-endian total frame length (includes the 6-byte header)
+- 2-byte big-endian message ID
+- payload bytes
+- IDs 1–4 bypass XOR; other IDs use a repeating XOR key
+
+The stream decoder handles partial TCP reads and multiple coalesced frames. Unit tests cover header byte order, the XOR bypass range, repeating-key transformation, and partial-frame buffering.
+
+**Important:** the client runtime's actual `s_Key` bytes and `s_KeySize` initialization are not recovered yet. The codec intentionally requires a caller-supplied key for IDs outside 1–4; it does not invent one. Protobuf field numbers, login semantics, server discovery, and scene bootstrap are also still incomplete. This is a protocol-codec milestone, not proof that the original game client can log in.
