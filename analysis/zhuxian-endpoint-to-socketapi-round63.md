@@ -7,10 +7,10 @@ Source artifact: `zhuxian-native-transport-analysis` (run `51941242197`, artifac
 ## Confirmed from static disassembly
 
 1. The endpoint string consumed by the game connection path is obtained in the function around RVA `0x4c5a930`. In its connect block:
-   - `0x4c5b13c` loads a string-like value from the network state object at `[x8 + 0x68]` and passes it to helper `0x4688ee8`.
+   - `0x4c5ab3c` loads a string-like value from the network state object at `[x8 + 0x68]` and passes it to helper `0x4688ee8`.
    - `0x4688ee8` is a string normalization/conversion helper (it handles a managed string-like input and returns a string-like object); it is not itself a server-list parser.
-   - `0x4c5b174` loads a 32-bit value from `[x8 + 0x70]` into `w20`.
-   - `0x4c5b19c–0x4c5b1bc` passes the socket object, converted address, port-like 32-bit value, and callback/context to `SocketAPI.Connect` at `0x552ce7c`.
+   - `0x4c5ab74` loads a 32-bit value from `[x8 + 0x70]` into `w20`.
+   - `0x4c5ab9c–0x4c5abbc` passes the socket object, converted address, port-like 32-bit value, and callback/context to `SocketAPI.Connect` at `0x552ce7c`.
 
 2. The callsite establishes a strong internal game-network path:
    `NetworkLogic` state fields (address-like + port-like) → address conversion → `SocketAPI.Connect`.
@@ -18,7 +18,7 @@ Source artifact: `zhuxian-native-transport-analysis` (run `51941242197`, artifac
 
 3. The server-list line parser at `0x476eeac` splits a line on TAB and reads a structured set of fields. The list records include server ID, world ID, name, IP, port, and state/display fields (as separately recovered in earlier rounds).
 
-4. The generic field-conversion helper at `0x77a565c` has numerous callers. Its caller at `0x403a09c` writes a converted integer into a local field, but the currently captured evidence does not establish that this particular field, or any particular server-list row, is the source of the address and port fields consumed at `0x4c5b13c/0x4c5b174`.
+4. The generic field-conversion helper at `0x77a565c` has numerous callers. Its caller at `0x403a09c` writes a converted integer into a local field, but the currently captured evidence does not establish that this particular field, or any particular server-list row, is the source of the address and port fields consumed at `0x4c5ab3c/0x4c5ab74`.
 
 ## Not yet proven
 
