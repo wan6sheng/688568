@@ -120,6 +120,15 @@ jobs:
           llvm-objdump -d --start-address=0x59174d8 --stop-address=0x59193e0 work/libil2cpp.so > report/GC_CREATE_PLAYER.full-deserialize.asm
           llvm-objdump -d --start-address=0x5913620 --stop-address=0x59138c0 work/libil2cpp.so > report/GC_CREATE_NPC.full-deserialize.asm
           for f in report/CHARBASEATTR.deserialize.asm report/CHARBASEATTR.serialize.asm report/GC_CREATE_PLAYER.full-deserialize.asm report/GC_CREATE_NPC.full-deserialize.asm; do test -s "$f"; done
+          # Server-list parsing, login flow, and actual world IP/port connection path.
+          llvm-objdump -d --start-address=0x476e220 --stop-address=0x4772c3c work/libil2cpp.so > report/LoginData.server-list-init.asm
+          llvm-objdump -d --start-address=0x476eeac --stop-address=0x476f714 work/libil2cpp.so > report/LoginData.server-list-line-parsers.asm
+          llvm-objdump -d --start-address=0x4772fc4 --stop-address=0x4773514 work/libil2cpp.so > report/LoginData.send-login.asm
+          llvm-objdump -d --start-address=0x4773768 --stop-address=0x4774bbc work/libil2cpp.so > report/LoginData.login-response-handler.asm
+          llvm-objdump -d --start-address=0x4774c58 --stop-address=0x4774f0c work/libil2cpp.so > report/LoginData.send-select-role.asm
+          llvm-objdump -d --start-address=0x41bec98 --stop-address=0x41c246c work/libil2cpp.so > report/ReconnectTipController.world-connect-paths.asm
+          llvm-objdump -d --start-address=0x4c59710 --stop-address=0x4c5abc4 work/libil2cpp.so > report/NetworkLogic.socket-connect-path.asm
+          for f in report/LoginData.server-list-init.asm report/LoginData.server-list-line-parsers.asm report/LoginData.send-login.asm report/LoginData.login-response-handler.asm report/LoginData.send-select-role.asm report/ReconnectTipController.world-connect-paths.asm report/NetworkLogic.socket-connect-path.asm; do test -s "$f"; done
           for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
           test -s report/PacketDispatcher.ReceivePacket.asm
