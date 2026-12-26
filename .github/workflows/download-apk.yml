@@ -1,0 +1,38 @@
+name: Download APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "APK download URL"
+        required: true
+        type: string
+        default: "https://github.com/wan6sheng/688568/releases/download/untagged-ecaec98869b09c276961/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          curl --fail --location --show-error --retry 3 \
+            --output output/app.apk "$APK_URL"
+          test -s output/app.apk
+          file output/app.apk
+          unzip -t output/app.apk
+          sha256sum output/app.apk | tee output/SHA256SUMS.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloaded-apk
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
