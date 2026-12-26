@@ -96,6 +96,13 @@ jobs:
           llvm-objdump -d --start-address=0x4c5a018 --stop-address=0x4c5a744 work/libil2cpp.so > report/NetworkLogic.input-packet-crypto.asm
           llvm-objdump -d --start-address=0x4c5a744 --stop-address=0x4c5aed8 work/libil2cpp.so > report/NetworkLogic.connect-update.asm
           for f in report/AutoTestNetwork.full.asm report/AutoTestNetwork.output-input.asm report/AutoTestNetwork.input-packet-crypto.asm report/NetworkLogic.send-input-crypto.asm report/NetworkLogic.input-packet-crypto.asm report/NetworkLogic.connect-update.asm; do test -s "$f"; done
+          # Login and heartbeat protobuf serializer/deserializer bodies for field-number recovery.
+          llvm-objdump -d --start-address=0x58fbb44 --stop-address=0x58fc3bc work/libil2cpp.so > report/CG_LOGIN.serialize.asm
+          llvm-objdump -d --start-address=0x58fcd94 --stop-address=0x58fea4c work/libil2cpp.so > report/GC_LOGIN_RET.deserialize.asm
+          llvm-objdump -d --start-address=0x59000f4 --stop-address=0x5900320 work/libil2cpp.so > report/XX_REQUEST_HEARTBEAT.deserialize.asm
+          llvm-objdump -d --start-address=0x5900548 --stop-address=0x5900710 work/libil2cpp.so > report/XX_REQUEST_HEARTBEAT.serialize.asm
+          llvm-objdump -d --start-address=0x5900710 --stop-address=0x5900a40 work/libil2cpp.so > report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm
+          for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
           llvm-objdump -d --start-address=0x51c12c0 --stop-address=0x51c1400 work/libil2cpp.so > report/ReceivePacket.dispatch-target.asm
