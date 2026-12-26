@@ -84,3 +84,7 @@ The latest recovered role schema adds:
 - `GC_CREATE_ROLE_RET` (26): create result, role identity/appearance and creation timestamp.
 
 Kotlin models, decoders and response payload builders are in `GameRoleMessages.kt`; unit tests cover the recovered tags. This is not yet a complete login/role service: the login response's complete role-list schema, persistence, world bootstrap and encrypted message IDs remain outstanding.
+
+## Recovered XOR key
+
+The 2.1198.0 client key is now confirmed as ASCII `#{37348}` (8 bytes). `GamePacketCodec` and `GamePacketStreamDecoder` use this key by default for message IDs above 4, while IDs 1–4 remain unencrypted. See `analysis/zhuxian-xor-key-confirmed.md` for the static evidence chain.
