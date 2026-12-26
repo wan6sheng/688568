@@ -80,6 +80,50 @@ jobs:
           print("Unique string clues:", len(found))
           PY
 
+
+      - name: Inspect Unity IL2CPP and embedded game configuration
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile, re, os
+          apk = "work/game.apk"
+          targets = [
+              "assets/Android_laohu_v4.7.37_1198.config",
+              "assets/WpSDKConfig.json",
+              "assets/dfga_domain.json",
+              "assets/supplierconfig.json",
+              "assets/detect.json",
+              "assets/laohu_game_sdk_opt.properties",
+              "assets/oneSDKUchannel.json",
+              "assets/com.tencent.open.config.json",
+          ]
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+              with open("report/embedded-configs.txt", "w", errors="replace") as out:
+                  for name in targets:
+                      if name in names:
+                          data = z.read(name)
+                          out.write("\n===== " + name + " =====\n")
+                          out.write(data[:200000].decode("utf-8", "replace"))
+                          out.write("\n")
+              for lib in ["lib/arm64-v8a/libil2cpp.so", "lib/arm64-v8a/libmain.so"]:
+                  if lib not in names:
+                      continue
+                  data = z.read(lib)
+                  # Capture printable ASCII strings, then retain network/config/game terms.
+                  strings = re.findall(rb"[ -~]{6,}", data)
+                  keep = set()
+                  for raw in strings:
+                      s = raw.decode("ascii", "ignore")
+                      if re.search(r"(?i)(https?://|[a-z0-9.-]+\.(?:laohu|wanmei|com|cn|net)|login|account|server|config|role|player|inventory|currency|coin|gold|vip|recharge|order|gateway|heartbeat|protobuf|websocket)", s):
+                          keep.add(s[:500])
+                  outpath = "report/" + lib.rsplit("/", 1)[-1] + "-clues.txt"
+                  with open(outpath, "w") as out:
+                      for s in sorted(keep):
+                          out.write(s + "\n")
+                  print(lib, "bytes", len(data), "printable strings", len(strings), "selected clues", len(keep))
+          PY
+
       - name: Upload static triage report
         uses: actions/upload-artifact@v4
         with:
