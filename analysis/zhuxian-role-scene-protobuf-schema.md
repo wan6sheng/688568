@@ -62,7 +62,7 @@ Deserializer RVA `0x590c4a0`; tags observed in its dispatch comparisons:
 | 8 | bodyvisual | int | 0x40 | 0 |
 | 9 | createroletime | long | 0x48 | 0 |
 
-## Scene entry — GC_ENTER_SCENE (server message; message ID mapping retained from recovered packet inventory)
+## Scene entry — GC_ENTER_SCENE (server message; numeric message ID not confirmed here)
 
 Deserializer RVA `0x590effc`; tag comparisons and matching metadata declarations:
 
