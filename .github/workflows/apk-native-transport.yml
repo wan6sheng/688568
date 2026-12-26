@@ -101,7 +101,10 @@ jobs:
           llvm-objdump -d --start-address=0x82ee500 --stop-address=0x82ee700 work/libil2cpp.so > report/native-socket-secondary.asm
           llvm-objdump -d --start-address=0x82a9d00 --stop-address=0x82a9e40 work/libil2cpp.so > report/native-select-caller.asm
           llvm-objdump -d --start-address=0x82e0c80 --stop-address=0x82e0e00 work/libil2cpp.so > report/native-poll-caller.asm
-          for f in report/native-socket-implementation.asm report/native-socket-secondary.asm report/native-select-caller.asm report/native-poll-caller.asm; do test -s "$f"; done
+          llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -E 'bl[[:space:]]+0x82ec970|bl[[:space:]]+0x82ecbb4|bl[[:space:]]+0x82ecb40|bl[[:space:]]+0x82ec2f4|bl[[:space:]]+0x82ecb4c' > report/native-socket-wrapper-xrefs.txt || true
+          llvm-objdump -d --start-address=0x82ecdb0 --stop-address=0x82ed800 work/libil2cpp.so > report/native-connect-send-receive-paths.asm
+          llvm-objdump -d --start-address=0x82edc0c --stop-address=0x82ee2b8 work/libil2cpp.so > report/native-address-helper-paths.asm
+          for f in report/native-socket-implementation.asm report/native-socket-secondary.asm report/native-select-caller.asm report/native-poll-caller.asm report/native-socket-wrapper-xrefs.txt report/native-connect-send-receive-paths.asm report/native-address-helper-paths.asm; do test -s "$f"; done
       - name: Collect native network strings
         run: |
           set -euo pipefail
