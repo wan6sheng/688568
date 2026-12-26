@@ -61,3 +61,7 @@ The same package now includes `RoleResponseDecoders` for the recovered `GC_SELEC
 `GcEnterSceneDecoder` parses the recovered `GC_ENTER_SCENE` fields, including scene identifiers, activation IDs, server ID, float coordinates, creation time and server version strings. The numeric message ID for this message and the later scene-ready acknowledgement still require confirmation; the decoder is not yet connected to an original-client login session.
 
 `CgEnterSceneOk` also serializes the recovered `CG_ENTER_SCENE_OK` acknowledgement (message ID 33). The corresponding `GC_ENTER_SCENE` message ID 32 and its first 13 fields are now documented and partially decoded. IDs 32–33 are XOR-transformed, so these payload helpers still require the unresolved runtime key before they can be sent as original-client frames.
+
+## Character/NPC spawn decoders
+
+`SpawnPacketDecoders` now decodes the nested `_CHARBASEATTR` object and the first 15 `GC_CREATE_PLAYER` fields plus all seven `GC_CREATE_NPC` fields. It exposes server/data IDs, names, positions, facing, movement speed, level and HP/MP for initial world-entity reconstruction. The later player appearance/VIP/team fields are not fully modeled yet.
