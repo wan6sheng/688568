@@ -62,8 +62,16 @@ class GameTcpProbe(private val port: Int = 18081) {
                                 output.flush()
                             }
                             1 -> {
-                                android.util.Log.i("GameTcpProbe", "CG_LOGIN received; local authentication is not implemented")
-                                return
+                                val credentials = parseCgLogin(packet.payload)
+                                if (!credentials.first.isNullOrBlank() && !credentials.second.isNullOrBlank()) {
+                                    // Explicit local test path: accept non-empty credentials, no official SDK validation.
+                                    output.write(encodeFrame(2, byteArrayOf(0x08, 0x00)))
+                                    output.flush()
+                                    android.util.Log.i("GameTcpProbe", "Accepted local test login; returned an empty role list")
+                                } else {
+                                    android.util.Log.i("GameTcpProbe", "CG_LOGIN missing account/token; closing test connection")
+                                    return
+                                }
                             }
                             else -> {
                                 android.util.Log.i("GameTcpProbe", "Unsupported inbound message ID ${packet.messageId}; closing probe connection")
@@ -139,6 +147,51 @@ class GameTcpProbe(private val port: Int = 18081) {
             }
         }
         return milliseconds
+    }
+
+    private fun parseCgLogin(payload: ByteArray): Pair<String?, String?> {
+        var offset = 0
+        var accountName: String? = null
+        var token: String? = null
+        fun varint(): Long {
+            var value = 0L
+            var shift = 0
+            while (shift < 64) {
+                require(offset < payload.size) { "truncated CG_LOGIN varint" }
+                val b = payload[offset++].toInt() and 0xFF
+                value = value or ((b and 0x7F).toLong() shl shift)
+                if ((b and 0x80) == 0) return value
+                shift += 7
+            }
+            throw IllegalArgumentException("CG_LOGIN varint too long")
+        }
+        while (offset < payload.size) {
+            val tag = varint().toInt()
+            require(tag != 0) { "invalid CG_LOGIN tag" }
+            when (tag ushr 3) {
+                6, 7 -> {
+                    require((tag and 7) == 2) { "invalid CG_LOGIN credential wire type" }
+                    val length = varint()
+                    require(length >= 0 && length <= (payload.size - offset).toLong())
+                    val end = offset + length.toInt()
+                    val value = payload.copyOfRange(offset, end).toString(Charsets.UTF_8)
+                    if ((tag ushr 3) == 6) accountName = value else token = value
+                    offset = end
+                }
+                else -> when (tag and 7) {
+                    0 -> varint()
+                    1 -> { require(payload.size - offset >= 8); offset += 8 }
+                    2 -> {
+                        val length = varint()
+                        require(length >= 0 && length <= (payload.size - offset).toLong())
+                        offset += length.toInt()
+                    }
+                    5 -> { require(payload.size - offset >= 4); offset += 4 }
+                    else -> throw IllegalArgumentException("unsupported CG_LOGIN wire type")
+                }
+            }
+        }
+        return accountName to token
     }
 
     private fun heartbeatResponse(ansiMilliseconds: Long, serverTick: Long): ByteArray {
