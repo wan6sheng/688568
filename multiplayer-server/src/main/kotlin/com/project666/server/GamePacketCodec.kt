@@ -81,7 +81,7 @@ object GamePacketCodec {
 
 /** Per-connection decoder. It retains incomplete TCP data between feed() calls. */
 class GamePacketStreamDecoder(
-    private val xorKey: ByteArray? = null,
+    private val xorKey: ByteArray? = GameProtocolCrypto.keyCopy(),
     private val xorKeySize: Int = xorKey?.size ?: 0
 ) {
     private var pending = ByteArray(0)
