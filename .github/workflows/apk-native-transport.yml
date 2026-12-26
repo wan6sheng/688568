@@ -152,6 +152,7 @@ jobs:
           # Check whether the key string pointer resolves into the bundled IL2CPP metadata blob.
           unzip -p work/game.apk assets/bin/Data/Managed/Metadata/global-metadata.dat > work/global-metadata.dat
           xxd -g 1 -s 0x7197 -l 0x100 work/global-metadata.dat > report/XorCrypto.metadata-pointer-target.hex
+          xxd -g 1 -s 0x2b05 -l 0x100 work/global-metadata.dat > report/LoginDataUrl.metadata-pointer-target.hex
           python3 - <<'PY'
           import struct
           data = open("work/libil2cpp.so", "rb").read()
