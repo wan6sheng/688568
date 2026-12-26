@@ -14,6 +14,7 @@ import kotlin.concurrent.thread
 class LocalApiService : Service() {
     @Volatile private var running = false
     private var server: ServerSocket? = null
+    private var gameTcpProbe: GameTcpProbe? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +30,7 @@ class LocalApiService : Service() {
         }
         startForeground(1, notification)
         running = true
+        gameTcpProbe = GameTcpProbe(18081).also { it.start() }
         thread(name = "local-api-accept") {
             try {
                 server = ServerSocket(18080, 32, java.net.InetAddress.getByName("127.0.0.1"))
@@ -65,6 +67,8 @@ class LocalApiService : Service() {
 
     override fun onDestroy() {
         running = false
+        gameTcpProbe?.stop()
+        gameTcpProbe = null
         try { server?.close() } catch (_: Exception) { }
         super.onDestroy()
     }
