@@ -9,7 +9,6 @@ import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import io.ktor.serialization.kotlinx.*
 import kotlinx.serialization.json.*
-import kotlin.time.Duration.Companion.seconds
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -30,8 +29,8 @@ fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     embeddedServer(CIO, host = "0.0.0.0", port = port) {
         install(WebSockets) {
-            pingPeriod = 20.seconds
-            timeout = 40.seconds
+            pingPeriod = java.time.Duration.ofSeconds(20)
+            timeout = java.time.Duration.ofSeconds(40)
             maxFrameSize = 64 * 1024
             masking = false
         }
@@ -47,8 +46,10 @@ fun main() {
                 try {
                     for (frame in incoming) {
                         if (frame !is Frame.Text) continue
-                        val msg = runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull() ?: run {
-                            send("""{"type":"error","error":"invalid_json"}"""); continue
+                        val msg = runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull()
+                        if (msg == null) {
+                            send("""{"type":"error","error":"invalid_json"}""")
+                            continue
                         }
                         when (msg["type"]?.jsonPrimitive?.contentOrNull) {
                             "join" -> {
