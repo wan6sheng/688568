@@ -332,6 +332,7 @@ jobs:
           llvm-objdump -d --start-address=0x82a9d00 --stop-address=0x82a9e40 work/libil2cpp.so > report/native-select-caller.asm
           llvm-objdump -d --start-address=0x82e0c80 --stop-address=0x82e0e00 work/libil2cpp.so > report/native-poll-caller.asm
           # Restrict xref scan to the socket subsystem neighborhood; a full-image disassembly is prohibitively slow.
+          # Zero xrefs is a valid negative result; preserve the report and never fail the job for an empty match set.
           llvm-objdump -d --no-show-raw-insn --start-address=0x82e0000 --stop-address=0x82f0000 work/libil2cpp.so | grep -E 'bl[[:space:]]+0x82ec970|bl[[:space:]]+0x82ecbb4|bl[[:space:]]+0x82ecb40|bl[[:space:]]+0x82ec2f4|bl[[:space:]]+0x82ecb4c' > report/native-socket-wrapper-xrefs.txt || true
           llvm-objdump -d --start-address=0x82ecdb0 --stop-address=0x82ed800 work/libil2cpp.so > report/native-connect-send-receive-paths.asm
           llvm-objdump -d --start-address=0x82edc0c --stop-address=0x82ee2b8 work/libil2cpp.so > report/native-address-helper-paths.asm
