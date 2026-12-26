@@ -134,7 +134,9 @@ jobs:
       - name: Decompile DEX and extract API call context
         run: |
           set -euo pipefail
-          tools/jadx/bin/jadx --no-res --show-bad-code -d work/jadx work/game.apk > report/jadx.log 2>&1 || true
+          JADX_BIN=$(find tools/jadx -type f -path '*/bin/jadx' | head -n 1)
+          test -x "$JADX_BIN"
+          "$JADX_BIN" --no-res --show-bad-code -d work/jadx work/game.apk > report/jadx.log 2>&1 || true
           python3 - <<'PY'
           import os, re
           root = "work/jadx"
