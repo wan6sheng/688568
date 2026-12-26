@@ -161,6 +161,14 @@ jobs:
           llvm-objdump -d --start-address=0x5910800 --stop-address=0x59114c4 work/libil2cpp.so > report/CHARBASEATTR.deserialize.asm
           llvm-objdump -d --start-address=0x5912138 --stop-address=0x5913288 work/libil2cpp.so > report/CHARBASEATTR.serialize.asm
           llvm-objdump -d --start-address=0x59174d8 --stop-address=0x59193e0 work/libil2cpp.so > report/GC_CREATE_PLAYER.full-deserialize.asm
+          # Role create/select request serializers and corresponding response deserializers.
+          llvm-objdump -d --start-address=0x590b0c4 --stop-address=0x590b5e0 work/libil2cpp.so > report/CG_CREATE_ROLE.serialize.asm
+          llvm-objdump -d --start-address=0x590b85c --stop-address=0x590bb28 work/libil2cpp.so > report/CG_SELECT_ROLE.serialize.asm
+          llvm-objdump -d --start-address=0x590c4a0 --stop-address=0x590c83c work/libil2cpp.so > report/GC_CREATE_ROLE_RET.deserialize.asm
+          llvm-objdump -d --start-address=0x590bd88 --stop-address=0x590c02c work/libil2cpp.so > report/GC_SELECT_ROLE_RET.deserialize.asm
+          llvm-objdump -d --start-address=0x590effc --stop-address=0x590f5c8 work/libil2cpp.so > report/GC_ENTER_SCENE.deserialize.asm
+          llvm-objdump -d --start-address=0x590fcf8 --stop-address=0x59100f8 work/libil2cpp.so > report/CG_ENTER_SCENE_OK.serialize.asm
+          for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           llvm-objdump -d --start-address=0x5913620 --stop-address=0x59138c0 work/libil2cpp.so > report/GC_CREATE_NPC.full-deserialize.asm
           for f in report/CHARBASEATTR.deserialize.asm report/CHARBASEATTR.serialize.asm report/GC_CREATE_PLAYER.full-deserialize.asm report/GC_CREATE_NPC.full-deserialize.asm; do test -s "$f"; done
           # Server-list parsing, login flow, and actual world IP/port connection path.
