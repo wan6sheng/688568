@@ -397,6 +397,20 @@ jobs:
           # Keep empty candidate inventories as valid evidence.
           test -f report/apk-serverlist-candidate-inventory.txt
           for f in report/NetworkLogic.byte-array-readers.asm report/PlatformHelper.server-list-path-target.asm report/LoginData.static-constructor-expanded.asm report/LoginData.server-list-init-expanded.asm; do test -s "$f"; done
+      - name: Trace server endpoint provenance and connect helpers
+        run: |
+          set -euo pipefail
+          # Resolve helpers reached by the game-owned NetworkLogic -> SocketAPI.Connect path.
+          llvm-objdump -d --start-address=0x52894d0 --stop-address=0x5289d00 work/libil2cpp.so > report/SocketAPI.Connect.downstream-helper.asm
+          llvm-objdump -d --start-address=0x7d6201c --stop-address=0x7d62564 work/libil2cpp.so > report/SocketAPI.address-conversion.asm
+          llvm-objdump -d --start-address=0x7d63848 --stop-address=0x7d63b80 work/libil2cpp.so > report/SocketAPI.endpoint-helper.asm
+          llvm-objdump -d --start-address=0x77a565c --stop-address=0x77a58a0 work/libil2cpp.so > report/ServerList.field-conversion-helper.asm
+          llvm-objdump -d --start-address=0x4688ee8 --stop-address=0x4688fc0 work/libil2cpp.so > report/NetworkLogic.endpoint-string-helper.asm
+          # Caller inventories from the already generated app-code index; zero matches are valid.
+          grep -n -B5 -A8 -E 'bl[[:space:]]+0x552ce7c' work/app-code-index.asm > report/SocketAPI.Connect.callers.txt || true
+          grep -n -B5 -A8 -E 'bl[[:space:]]+0x4c5a744|bl[[:space:]]+0x4c5a930' work/app-code-index.asm > report/NetworkLogic.connect-entry.callers.txt || true
+          grep -n -B5 -A8 -E 'bl[[:space:]]+0x77a565c' work/app-code-index.asm > report/ServerList.field-conversion.callers.txt || true
+          for f in report/SocketAPI.Connect.downstream-helper.asm report/SocketAPI.address-conversion.asm report/SocketAPI.endpoint-helper.asm report/ServerList.field-conversion-helper.asm report/NetworkLogic.endpoint-string-helper.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
