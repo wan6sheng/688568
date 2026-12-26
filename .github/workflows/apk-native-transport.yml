@@ -99,6 +99,32 @@ jobs:
           # Login and heartbeat protobuf serializer/deserializer bodies for field-number recovery.
           llvm-objdump -d --start-address=0x58fbb44 --stop-address=0x58fc3bc work/libil2cpp.so > report/CG_LOGIN.serialize.asm
           llvm-objdump -d --start-address=0x58fcd94 --stop-address=0x58fea4c work/libil2cpp.so > report/GC_LOGIN_RET.deserialize.asm
+          # Decode GC_LOGIN_RET's 56-entry protobuf field dispatch table (indexed by field number).
+          python3 - <<'PY'
+          import struct
+          path = "work/libil2cpp.so"
+          data = open(path, "rb").read()
+          e_phoff = struct.unpack_from("<Q", data, 32)[0]
+          e_phentsize = struct.unpack_from("<H", data, 54)[0]
+          e_phnum = struct.unpack_from("<H", data, 56)[0]
+          def vma_to_offset(addr):
+              for i in range(e_phnum):
+                  off = e_phoff + i * e_phentsize
+                  p_type, p_flags, p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_align = struct.unpack_from("<IIQQQQQQ", data, off)
+                  if p_type == 1 and p_vaddr <= addr < p_vaddr + p_filesz:
+                      return p_offset + addr - p_vaddr
+              raise ValueError(f"VMA not file-backed: {addr:#x}")
+          table_vma = 0x1343d90
+          table_off = vma_to_offset(table_vma)
+          values = struct.unpack_from("<56H", data, table_off)
+          with open("report/GC_LOGIN_RET.field-dispatch.txt", "w") as out:
+              out.write(f"table_vma={table_vma:#x} file_offset={table_off:#x} entries={len(values)}\\n")
+              for field_no, value in enumerate(values):
+                  target = 0x58fe12c + value * 4
+                  out.write(f"field={field_no:02d} entry={value:#06x} handler={target:#x}\\n")
+          with open("report/GC_LOGIN_RET.field-dispatch.hex", "w") as out:
+              out.write(data[table_off:table_off+112].hex(" ") + "\\n")
+          PY
           llvm-objdump -d --start-address=0x59000f4 --stop-address=0x5900320 work/libil2cpp.so > report/XX_REQUEST_HEARTBEAT.deserialize.asm
           llvm-objdump -d --start-address=0x5900548 --stop-address=0x5900710 work/libil2cpp.so > report/XX_REQUEST_HEARTBEAT.serialize.asm
           llvm-objdump -d --start-address=0x5900710 --stop-address=0x5900a40 work/libil2cpp.so > report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm
