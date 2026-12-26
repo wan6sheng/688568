@@ -186,22 +186,20 @@ jobs:
           magic, version, lit_off, lit_size, data_off, data_size = struct.unpack_from("<6I", data, 0)
           with open("report/metadata-string-pointer-analysis.txt", "w", encoding="utf-8") as out:
               out.write(f"magic=0x{magic:08x} version={version} stringLiteralOffset=0x{lit_off:x} size=0x{lit_size:x} dataOffset=0x{data_off:x} dataSize=0x{data_size:x}\\n")
-              for ptr in (0x7197, 0x2b05):
-                  out.write(f"pointer_offset=0x{ptr:x}\\n")
-                  for candidate in (ptr, ptr & ~7, ptr & ~3):
-                      if lit_off <= candidate and candidate + 8 <= lit_off + lit_size and (candidate - lit_off) % 8 == 0:
-                          length, index = struct.unpack_from("<II", data, candidate)
-                          start = data_off + index
-                          raw = data[start:start + length]
-                          out.write(f"  literal_entry=0x{candidate:x} length={length} dataIndex=0x{index:x} raw={raw!r}\\n")
-                          try:
-                              out.write(f"  utf8={raw.decode('utf-8')!r}\\n")
-                          except Exception:
-                              pass
-                  if data_off <= ptr < data_off + data_size:
-                      raw = data[ptr:ptr + 64]
-                      out.write(f"  pointer_in_literal_data raw={raw!r} utf8={raw.split(bytes([0]))[0].decode('utf-8', errors='replace')!r}\\n")
+              for literal_index in (0xB756, 0xB757):
+                  entry = lit_off + literal_index * 8
+                  out.write(f"literal_index={literal_index} entry_offset=0x{entry:x}\\n")
+                  if entry + 8 > lit_off + lit_size:
+                      out.write("  OUT_OF_RANGE\\n")
+                      continue
+                  length, data_index = struct.unpack_from("<II", data, entry)
+                  pos = data_off + data_index
+                  raw = data[pos:pos + length]
+                  out.write(f"  length={length} data_index=0x{data_index:x} raw={raw!r}\\n")
+                  out.write(f"  utf8={raw.decode('utf-8', errors='replace')!r}\\n")
+                  out.write(f"  nul_terminated={data[pos:pos + length + 1]!r}\\n")
           PY
+          cp report/metadata-string-pointer-analysis.txt report/XorCrypto.string-literal.txt
           strings -a -n 1 -t x work/global-metadata.dat > report/global-metadata-strings.txt
           strings -el -n 1 -t x work/global-metadata.dat > report/global-metadata-utf16-strings.txt
           grep -iE '86e5bb0|476ddc8|476de50' report/dynamic-relocations.txt > report/LoginDataUrl.relocations.txt || true
