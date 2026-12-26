@@ -43,6 +43,16 @@ jobs:
           PY
           readelf -h work/libil2cpp.so > report/elf-header.txt
           readelf -S work/libil2cpp.so > report/elf-sections.txt
+          readelf -lW work/libil2cpp.so > report/elf-program-headers.txt
+      - name: Inventory imported native networking APIs
+        run: |
+          set -euo pipefail
+          readelf --dyn-syms -W work/libil2cpp.so > report/dynamic-symbols.txt
+          readelf -rW work/libil2cpp.so > report/dynamic-relocations.txt
+          grep -Ei 'UND.*(socket|connect|send|recv|read|write|poll|select|epoll|SSL|BIO|curl|getaddrinfo|fcntl|shutdown)' report/dynamic-symbols.txt > report/network-imports.txt || true
+          grep -Ei '(socket|connect|send|recv|read|write|poll|select|epoll|SSL|BIO|curl|getaddrinfo|fcntl|shutdown)' report/dynamic-relocations.txt > report/network-relocations.txt || true
+          test -s report/dynamic-symbols.txt
+          test -s report/dynamic-relocations.txt
       - name: Disassemble recovered native method RVAs
         run: |
           set -euo pipefail
