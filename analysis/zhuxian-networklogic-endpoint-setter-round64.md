@@ -39,3 +39,9 @@ Inspect all callers of `0x4c5a744` and their register setup. Trace the address a
 - `NetworkLogic.socket-connect-path.asm` — endpoint fields stored, read, and passed to `SocketAPI.Connect`.
 - `Game.SocketAPI.Connect.asm` — callee consumes address and port parameters.
 - Prior endpoint-path report: `analysis/zhuxian-endpoint-to-socketapi-round63.md`.
+
+## Round 64 caller-search limitation
+
+The generated `NetworkLogic.endpoint-setter.callers.txt` inventory is empty. The narrower app-code index therefore did not recover a direct caller for `0x4c5a744`; this is not evidence that the function is unused, because indirect dispatch or callers outside that index remain possible. Round 65 adds a full-image direct-call/tail-branch scan specifically for this function. Do not infer the selected server-list row from the setter's parameter stores alone.
+
+The same run's XOR metadata-usage decoder did not resolve the candidate usage tokens `0xB757` and `0x5297` as string-literal indices: both candidates exceed the literal table bounds under the tested mapping. The XOR key remains unresolved; no key value is claimed.
