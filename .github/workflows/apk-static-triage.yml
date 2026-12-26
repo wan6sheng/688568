@@ -184,9 +184,9 @@ jobs:
               for i, line in enumerate(lines):
                 if any(rx.search(line) for rx in pats):
                   lo, hi = max(0, i-8), min(len(lines), i+12)
-                  out.append("\\n===== " + p + ":" + str(i+1) + " =====\\n" + "\\n".join(f"{n+1}: {lines[n]}" for n in range(lo,hi)))
+                  out.append("\n===== " + p + ":" + str(i+1) + " =====\n" + "\n".join(f"{n+1}: {lines[n]}" for n in range(lo,hi)))
           os.makedirs("report", exist_ok=True)
-          open("report/focused-sdk-context.txt","w").write("\\n".join(out))
+          open("report/focused-sdk-context.txt","w").write("\n".join(out))
           print("Focused source excerpts:", len(out))
           PY
 
