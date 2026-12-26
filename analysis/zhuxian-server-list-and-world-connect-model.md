@@ -44,3 +44,21 @@ Run 28/29 disassembly is being used to verify:
 4. whether world IP/port values are rewritten by an intermediary or used directly.
 
 Until those paths are checked, do not hardcode an IP, port, or a guessed local redirection endpoint.
+
+## Server-list text format (run-28 disassembly)
+
+The primary `LoginData.ServerListData.GetDataFormLine` parser calls `System.String.Split` with separator value `9` (ASCII horizontal tab) and requires at least seven columns. The field mapping is:
+
+| Zero-based column | Meaning |
+|---:|---|
+| 0 | serverIndex (integer) |
+| 1 | worldID (integer) |
+| 2 | serverName |
+| 3 | IPv4/primary ip |
+| 4 | port (integer) |
+| 5 | iconState (integer) |
+| 6 | textState (integer) |
+
+The `GetIPV6FormLine` parser uses a separate tab-delimited record with at least two columns: column 0 is the `serverIndex` and column 1 is the IPv6 address. It associates that IPv6 value with the matching server record. The metadata enum includes a distinct `SERVERLIST_IPV6` parsing state, and the string table contains the section marker `[serverlistipv6]`.
+
+The server-list parser also declares separate sections for hot servers, normal servers, test servers, forced updates, recharge-ignore values, order-server data and other configuration. The exact source URL and local-file fallback are being checked in run 29.
