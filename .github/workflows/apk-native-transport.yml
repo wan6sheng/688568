@@ -105,6 +105,14 @@ jobs:
           llvm-objdump -d --start-address=0x5900908 --stop-address=0x5900d5c work/libil2cpp.so > report/XX_RESPONSE_HEARTBEAT.full-deserialize.asm
           llvm-objdump -d --start-address=0x5900d5c --stop-address=0x5900f4c work/libil2cpp.so > report/XX_RESPONSE_HEARTBEAT.serialize.asm
           for f in report/XX_RESPONSE_HEARTBEAT.full-deserialize.asm report/XX_RESPONSE_HEARTBEAT.serialize.asm; do test -s "$f"; done
+          # Role create/select and first scene handshake serializers/deserializers.
+          llvm-objdump -d --start-address=0x590b0c4 --stop-address=0x590b5e0 work/libil2cpp.so > report/CG_CREATE_ROLE.serialize.asm
+          llvm-objdump -d --start-address=0x590b85c --stop-address=0x590bb28 work/libil2cpp.so > report/CG_SELECT_ROLE.serialize.asm
+          llvm-objdump -d --start-address=0x590bd88 --stop-address=0x590c02c work/libil2cpp.so > report/GC_SELECT_ROLE_RET.deserialize.asm
+          llvm-objdump -d --start-address=0x590c4a0 --stop-address=0x590c83c work/libil2cpp.so > report/GC_CREATE_ROLE_RET.deserialize.asm
+          llvm-objdump -d --start-address=0x590effc --stop-address=0x590f5c8 work/libil2cpp.so > report/GC_ENTER_SCENE.deserialize.asm
+          llvm-objdump -d --start-address=0x590fcf8 --stop-address=0x59100f8 work/libil2cpp.so > report/CG_ENTER_SCENE_OK.serialize.asm
+          for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
