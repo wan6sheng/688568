@@ -74,6 +74,12 @@ jobs:
           llvm-objdump --version | head -3 | tee report/llvm-version.txt
           llvm-objdump -d --start-address=0x548ae00 --stop-address=0x548b100 work/libil2cpp.so > report/PacketDispatcher.ReceivePacket.asm
           llvm-objdump -d --start-address=0x5496790 --stop-address=0x5496950 work/libil2cpp.so > report/ProtoPacket.SendPacket.asm
+          # Game-owned SocketAPI and XOR transform: exact RVAs recovered from IL2CPP dump.cs.
+          llvm-objdump -d --start-address=0x552ce7c --stop-address=0x552d8f0 work/libil2cpp.so > report/Game.SocketAPI.asm
+          llvm-objdump -d --start-address=0x552d898 --stop-address=0x552daf0 work/libil2cpp.so > report/Game.XorCrypto.asm
+          llvm-objdump -d --start-address=0x552ce7c --stop-address=0x552d558 work/libil2cpp.so > report/Game.SocketAPI.Connect.asm
+          llvm-objdump -d --start-address=0x552d558 --stop-address=0x552d7d0 work/libil2cpp.so > report/Game.SocketAPI.SendRecvPoll.asm
+          llvm-objdump -d --start-address=0x552da48 --stop-address=0x552db30 work/libil2cpp.so > report/Game.XorCrypto.key-init.asm
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
           llvm-objdump -d --start-address=0x51c12c0 --stop-address=0x51c1400 work/libil2cpp.so > report/ReceivePacket.dispatch-target.asm
