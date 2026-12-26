@@ -22,7 +22,7 @@ jobs:
           gradle-version: "8.9"
       - name: Run unit tests
         working-directory: multiplayer-server
-        run: gradle --no-daemon test
+        run: gradle --no-daemon clean test
       - name: Build distribution
         working-directory: multiplayer-server
         run: gradle --no-daemon clean installDist
