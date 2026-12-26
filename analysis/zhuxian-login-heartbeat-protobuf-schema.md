@@ -51,7 +51,7 @@ Matching metadata TypeDefIndex 15161 declares:
 | 1 | ansi_milesec_time | long | 1 | 0 (varint) |
 | 2 | tick_milesec_time | long | 2 | 0 (varint) |
 
-The serializer/deserializer method bodies are present in the run-23 artifact. The field numbers are consistent with the two-field message layout; retain as metadata-correlated pending a dedicated response tag-by-tag audit.
+Run 24 disassembly confirms the response serializer at RVA `0x5900d5c` emits tags `0x08` and `0x10`, and the response deserializer at RVA `0x5900908` compares against the same tags. Therefore both response fields are directly confirmed: field 1 `ansi_milesec_time` and field 2 `tick_milesec_time`, wire type 0 (varint).
 
 ## GC_LOGIN_RET (message ID 2): first 15 fields
 
