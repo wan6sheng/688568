@@ -73,3 +73,14 @@ The same package now includes `RoleResponseDecoders` for the recovered `GC_SELEC
 ## CG_LOGIN packet decoder
 
 `CgLoginDecoder` parses the 17 known fields of inbound message ID 1 using the field numbers and wire types recovered from the target client's `CG_LOGIN.Serialize` method. It exposes the account name and token only to the caller; server logging must never print token contents. This is schema support, not official authentication or an implementation of the account-validation service.
+
+## Role creation and selection message codecs
+
+The latest recovered role schema adds:
+
+- `CG_CREATE_ROLE` (23): 12 fields, including name, sex, profession, appearance presets and optional activation/story metadata.
+- `CG_SELECT_ROLE` (24): role GUID plus optional client metadata.
+- `GC_SELECT_ROLE_RET` (25): result, player GUID and freeze metadata.
+- `GC_CREATE_ROLE_RET` (26): create result, role identity/appearance and creation timestamp.
+
+Kotlin models, decoders and response payload builders are in `GameRoleMessages.kt`; unit tests cover the recovered tags. This is not yet a complete login/role service: the login response's complete role-list schema, persistence, world bootstrap and encrypted message IDs remain outstanding.
