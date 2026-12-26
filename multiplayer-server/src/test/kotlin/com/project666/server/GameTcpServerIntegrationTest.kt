@@ -75,7 +75,7 @@ class GameTcpServerIntegrationTest {
             assertEquals(4, packet.messageId)
             val response = decodeHeartbeatResponse(packet.payload)
             assertEquals(requestTime, response.first)
-            assertTrue(response.second > 0L)
+            assertTrue((response.second ?: 0L) > 0L)
         }
     }
 
