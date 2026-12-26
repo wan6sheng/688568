@@ -129,6 +129,10 @@ jobs:
           llvm-objdump -d --start-address=0x41bec98 --stop-address=0x41c246c work/libil2cpp.so > report/ReconnectTipController.world-connect-paths.asm
           llvm-objdump -d --start-address=0x4c59710 --stop-address=0x4c5abc4 work/libil2cpp.so > report/NetworkLogic.socket-connect-path.asm
           for f in report/LoginData.server-list-init.asm report/LoginData.server-list-line-parsers.asm report/LoginData.send-login.asm report/LoginData.login-response-handler.asm report/LoginData.send-select-role.asm report/ReconnectTipController.world-connect-paths.asm report/NetworkLogic.socket-connect-path.asm; do test -s "$f"; done
+          llvm-objdump -d --start-address=0x4778a10 --stop-address=0x47790a4 work/libil2cpp.so > report/LoginData.static-constructor.asm
+          llvm-objdump -d --start-address=0x476ddc8 --stop-address=0x476ded0 work/libil2cpp.so > report/LoginData.url-properties.asm
+          llvm-objdump -d --start-address=0x4685f40 --stop-address=0x4685ffc work/libil2cpp.so > report/PlatformHelper.server-list-path.asm
+          for f in report/LoginData.static-constructor.asm report/LoginData.url-properties.asm report/PlatformHelper.server-list-path.asm; do test -s "$f"; done
           for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
           test -s report/PacketDispatcher.ReceivePacket.asm
