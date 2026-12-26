@@ -81,6 +81,10 @@ jobs:
           llvm-objdump -d --start-address=0x552d558 --stop-address=0x552d7d0 work/libil2cpp.so > report/Game.SocketAPI.SendRecvPoll.asm
           llvm-objdump -d --start-address=0x552da48 --stop-address=0x552db30 work/libil2cpp.so > report/Game.XorCrypto.key-init.asm
           llvm-objdump -d --start-address=0x552dae8 --stop-address=0x552dc80 work/libil2cpp.so > report/Game.XorCrypto.static-constructor.asm
+          # Resolve the two metadata-string lookup helpers called by XorCrypto's static constructor.
+          llvm-objdump -d --start-address=0x53e9b80 --stop-address=0x53e9e80 work/libil2cpp.so > report/MetadataStringLiteral.lookup-helpers.asm
+          llvm-objdump -d --start-address=0x53e9c24 --stop-address=0x53e9cd8 work/libil2cpp.so > report/MetadataStringLiteral.lookup-index.asm
+          llvm-objdump -d --start-address=0x53e9cd8 --stop-address=0x53e9e00 work/libil2cpp.so > report/MetadataStringLiteral.lookup-resolve.asm
           llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716ab0 work/libil2cpp.so > report/BitConverter.short-int-and-network-order.asm
           llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
           for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
