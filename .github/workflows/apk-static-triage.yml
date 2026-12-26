@@ -1,0 +1,89 @@
+name: APK Static Triage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apk-static-triage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download release APK
+        run: |
+          set -euo pipefail
+          mkdir -p work report
+          curl --fail --location --show-error --retry 3 \
+            --output work/game.apk \
+            "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+          test -s work/game.apk
+          sha256sum work/game.apk | tee report/SHA256SUMS.txt
+
+      - name: Install Android APK inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt unzip python3
+
+      - name: Inspect package, manifest and archive structure
+        run: |
+          set -euo pipefail
+          aapt dump badging work/game.apk > report/package-badging.txt
+          aapt dump permissions work/game.apk > report/permissions.txt
+          unzip -Z1 work/game.apk > report/archive-files.txt
+          python3 - <<'PY'
+          import zipfile, re, os
+          apk = "work/game.apk"
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+              dex = [n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\\.dex", n)]
+              libs = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+              assets = [n for n in names if n.startswith("assets/")]
+              with open("report/archive-summary.txt", "w") as f:
+                  f.write(f"APK entries: {len(names)}\\n")
+                  f.write(f"DEX files: {len(dex)}\\n" + "\\n".join(dex) + "\\n")
+                  f.write(f"Native libraries: {len(libs)}\\n" + "\\n".join(libs[:500]) + "\\n")
+                  f.write(f"Asset entries: {len(assets)}\\n" + "\\n".join(assets[:1000]) + "\\n")
+              os.makedirs("work/dex", exist_ok=True)
+              for n in dex:
+                  with open("work/dex/" + n.replace("/", "_"), "wb") as out:
+                      out.write(z.read(n))
+          print("DEX files extracted:", len(dex))
+          PY
+
+      - name: Scan DEX strings for network and game data clues
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, re
+          patterns = [
+              rb'https?://[^\\x00\\s"<>]{5,300}',
+              rb'(?i)[a-z0-9.-]+\\.(?:com|cn|net|org|io|app)(?:/[a-zA-Z0-9_./?=&%-]*)?',
+              rb'(?i)(login|token|auth|user|vip|coin|gold|pay|order|server|config|role|player|recharge|shop)[A-Za-z0-9_./-]{0,80}',
+          ]
+          found = set()
+          for path in glob.glob("work/dex/*.dex"):
+              data = open(path, "rb").read()
+              for pat in patterns:
+                  for m in re.finditer(pat, data):
+                      s = m.group(0).decode("utf-8", "replace")
+                      if len(s) >= 5:
+                          found.add(s[:400])
+          with open("report/dex-string-clues.txt", "w") as f:
+              for s in sorted(found):
+                  f.write(s + "\\n")
+          print("Unique string clues:", len(found))
+          PY
+
+      - name: Upload static triage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-static-triage
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
