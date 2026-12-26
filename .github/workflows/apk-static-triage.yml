@@ -124,6 +124,34 @@ jobs:
                   print(lib, "bytes", len(data), "printable strings", len(strings), "selected clues", len(keep))
           PY
 
+
+      - name: Decompile DEX and extract API call context
+        run: |
+          set -euo pipefail
+          jadx --no-res --show-bad-code -d work/jadx work/game.apk > report/jadx.log 2>&1 || true
+          python3 - <<'PY'
+          import os, re
+          root = "work/jadx"
+          needles = re.compile(r"(?i)(apidev\\.laohu|gmapi\\.laohu|sapi\\.laohu|user\\.laohu|CoinsOrder|userLaohuCoinsOrder|recharge/check|vip|coin|gold|login|token|role|player|inventory)")
+          hits = []
+          if os.path.isdir(root):
+              for base, _, files in os.walk(root):
+                  for fn in files:
+                      if not fn.endswith(".java"):
+                          continue
+                      p = os.path.join(base, fn)
+                      try:
+                          lines = open(p, encoding="utf-8", errors="replace")
+                          for n, line in enumerate(lines, 1):
+                              if needles.search(line):
+                                  hits.append(f"{p}:{n}:{line.strip()[:500]}")
+                      except OSError:
+                          pass
+          with open("report/jadx-api-context.txt", "w") as out:
+              out.write("\n".join(hits[:12000]))
+          print("JADX source matches:", len(hits))
+          PY
+
       - name: Upload static triage report
         uses: actions/upload-artifact@v4
         with:
