@@ -149,6 +149,9 @@ jobs:
           xxd -g 1 -s 0x8a8e990 -l 0x100 work/libil2cpp.so > report/XorCrypto.key-string-object.hex
           xxd -g 1 -s 0x8709a50 -l 0x40 work/libil2cpp.so > report/XorCrypto.key-source-pointer.hex
           grep -iE '8711a50|8711a58|8711a60' report/dynamic-relocations.txt > report/XorCrypto.key-relocations.txt || true
+          # Check whether the key string pointer resolves into the bundled IL2CPP metadata blob.
+          unzip -p work/game.apk assets/bin/Data/Managed/Metadata/global-metadata.dat > work/global-metadata.dat
+          xxd -g 1 -s 0x7197 -l 0x100 work/global-metadata.dat > report/XorCrypto.metadata-pointer-target.hex
           python3 - <<'PY'
           import struct
           data = open("work/libil2cpp.so", "rb").read()
