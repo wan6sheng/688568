@@ -208,6 +208,11 @@ jobs:
           llvm-objdump -d --start-address=0x590effc --stop-address=0x590f5c8 work/libil2cpp.so > report/GC_ENTER_SCENE.deserialize.asm
           llvm-objdump -d --start-address=0x590fcf8 --stop-address=0x59100f8 work/libil2cpp.so > report/CG_ENTER_SCENE_OK.serialize.asm
           for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
+          # Client-side response handlers reveal success result semantics and UI transition order.
+          llvm-objdump -d --start-address=0x507409c --stop-address=0x5074748 work/libil2cpp.so > report/GC_LOGIN_RET_Handler.asm
+          llvm-objdump -d --start-address=0x4cdebd8 --stop-address=0x4cdfa30 work/libil2cpp.so > report/GC_CREATE_ROLE_RET_Handler.asm
+          llvm-objdump -d --start-address=0x541a4ec --stop-address=0x541a5d0 work/libil2cpp.so > report/GC_SELECT_ROLE_RET_Handler.asm
+          for f in report/GC_LOGIN_RET_Handler.asm report/GC_CREATE_ROLE_RET_Handler.asm report/GC_SELECT_ROLE_RET_Handler.asm; do test -s "$f"; done
           llvm-objdump -d --start-address=0x5913620 --stop-address=0x59138c0 work/libil2cpp.so > report/GC_CREATE_NPC.full-deserialize.asm
           for f in report/CHARBASEATTR.deserialize.asm report/CHARBASEATTR.serialize.asm report/GC_CREATE_PLAYER.full-deserialize.asm report/GC_CREATE_NPC.full-deserialize.asm; do test -s "$f"; done
           # Server-list parsing, login flow, and actual world IP/port connection path.
