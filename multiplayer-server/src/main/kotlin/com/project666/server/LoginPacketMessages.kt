@@ -28,24 +28,9 @@ object CgLoginDecoder {
  * Minimal GC_LOGIN_RET for a local test account with no saved roles.
  * The client constructor initializes all repeated role lists as empty lists.
  */
-data class GcLoginRetPayload(
-    val result: Int = 0,
-    val isInBigWorld: Boolean = false,
-    val isConnectBigWorld: Boolean = false,
-    val isInBattleWorld: Boolean = false,
-    val isConnectBattleWorld: Boolean = false,
-    val isInHallWorld: Boolean = false,
-    val isInCrossWorld: Boolean = false
-) {
-    fun toPayload(): ByteArray = GameProtoWriter().also { w ->
-        w.int32(1, result)                 // result
-        w.bool(19, isInBigWorld)
-        w.bool(20, isConnectBigWorld)
-        w.bool(24, isInBattleWorld)
-        w.bool(25, isConnectBattleWorld)
-        w.bool(42, isInHallWorld)
-        w.bool(53, isInCrossWorld)
-    }.toByteArray()
+data class GcLoginRetPayload(val result: Int = 0) {
+    // The client constructor initializes every repeated role list to an empty List.
+    fun toPayload(): ByteArray = GameProtoWriter().also { it.int32(1, result) }.toByteArray()
 }
 
 private class LoginProtoReader(private val bytes: ByteArray) {
