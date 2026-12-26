@@ -91,4 +91,4 @@ The 2.1198.0 client key is now confirmed as ASCII `#{37348}` (8 bytes). `GamePac
 
 ## Local test-login prototype
 
-The TCP server can be started with `GAME_TCP_ALLOW_TEST_LOGIN=true`. In that explicit test mode it accepts a non-empty account name/token in `CG_LOGIN` and replies with `GC_LOGIN_RET(result=0)` and empty role lists. This is not official SDK authentication and does not validate subscriptions or payments. The client may reach its empty-role/create-role screen, but role creation and scene entry are not implemented yet.
+The TCP server can be started with `GAME_TCP_ALLOW_TEST_LOGIN=true`. In that explicit test mode it accepts a non-empty account name/token in `CG_LOGIN` and replies with `GC_LOGIN_RET(result=0)` plus any in-memory roles. It handles `CG_CREATE_ROLE`/`GC_CREATE_ROLE_RET` and `CG_SELECT_ROLE`/`GC_SELECT_ROLE_RET`; roles are stored in memory and are lost when the server restarts. This is not official SDK authentication and does not validate subscriptions or payments. Scene entry, world bootstrap and gameplay are not implemented yet.
