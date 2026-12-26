@@ -31,7 +31,7 @@ The `NetworkLogic.SendPacket` path checks `IsCryptoPacket(messageID)`; when true
 
 The recovered `IsCryptoPacket` logic returns false for message IDs 1, 2, 3, and 4, and true for other 16-bit IDs. Thus IDs 1–4 bypass the XOR transform; other IDs are XOR-transformed by this network layer.
 
-The recovered `XorCrypto._Xor` loop XORs each payload byte with a repeating key byte indexed by `i % s_KeySize`. The key array and key size are stored in static fields `s_Key` and `s_KeySize`. The actual runtime key bytes and the code path that initializes them are not yet recovered; do not substitute a guessed key.
+The recovered `XorCrypto._Xor` loop XORs each payload byte with a repeating key byte indexed by `i % s_KeySize`. The key array and key size are stored in static fields `s_Key` and `s_KeySize`. The exact 8-byte ASCII key is `#{37348}` (hex `23 7B 33 37 33 34 38 7D`), recovered from the static-constructor string reference and IL2CPP metadata.
 
 ## Confirmed transport path
 
@@ -57,8 +57,4 @@ Do not claim full client compatibility yet. The following remain open:
 
 The previously built Ktor WebSocket room prototype is still not an original-client-compatible server. This report establishes the game's outer TCP packet structure, not the full game server.
 
-## Additional XOR key initialization finding (run 21)
-
-The `XorCrypto` static constructor does not embed a literal byte array at the XOR loop. It obtains an ASCII `Encoding`, reads a string from another static field (global static-storage address `0x8711a50` in this build), converts that string with `Encoding.ASCII.GetBytes`, stores the resulting byte array in `s_Key`, and stores the array length in `s_KeySize`.
-
-This confirms that the repeating XOR key is an ASCII string sourced from another game static field. The source field's owning type, its runtime value, and the initialization path/value are still unresolved. Do not treat the static-storage address as a usable key or hardcode a guessed string.
+## Exact XOR key evidence (run 42)\n\nThe `XorCrypto` static constructor reads the ASCII literal `#{37348}` and converts it with `Encoding.ASCII.GetBytes`; `s_KeySize` is 8. The relocation and metadata literal record are documented in [zhuxian-xor-key-confirmed.md](zhuxian-xor-key-confirmed.md).\n
