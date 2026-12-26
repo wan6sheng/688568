@@ -23,7 +23,7 @@ class LocalApiService : Service() {
             manager.createNotificationChannel(NotificationChannel("offline_api", "Local test API", NotificationManager.IMPORTANCE_LOW))
         }
         val notification = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(this, "offline_api").setContentTitle("本地测试服务运行中").setContentText("127.0.0.1:18080").setSmallIcon(android.R.drawable.stat_notify_sync).build()
+            Notification.Builder(this, "offline_api").setContentTitle("本地测试服务运行中").setContentText("HTTP 127.0.0.1:18080 · TCP 18081").setSmallIcon(android.R.drawable.stat_notify_sync).build()
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this).setContentTitle("本地测试服务运行中").setContentText("127.0.0.1:18080").setSmallIcon(android.R.drawable.stat_notify_sync).build()
