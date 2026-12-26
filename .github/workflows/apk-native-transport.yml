@@ -413,6 +413,10 @@ jobs:
           # Direct callers of NetworkLogic endpoint setter; capture callsite register setup.
           # Round 65: full-image direct xrefs to the endpoint writer.
           # Round 66: disassemble the sole direct tail-call site and surrounding caller body.
+          # Round 67: trace the object that owns endpoint captures at +0x20 (address) and +0x28 (port).
+          llvm-objdump -d --no-show-raw-insn --start-address=0x46f8000 --stop-address=0x46fa400 work/libil2cpp.so > report/NetworkLogic.endpoint-capture-object-neighborhood.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B12 -A18 -E '(bl|b)[[:space:]]+0x46fa038([[:space:]]|$)' > report/NetworkLogic.endpoint-capture-object-entry-xrefs.txt || true
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B12 -A18 -E '(bl|b)[[:space:]]+0x46fa0ec([[:space:]]|$)' > report/NetworkLogic.endpoint-capture-alternate-entry-xrefs.txt || true
           llvm-objdump -d --no-show-raw-insn --start-address=0x46f9e00 --stop-address=0x46fa220 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-caller-0x46fa0e4.asm
           llvm-objdump -d --no-show-raw-insn --start-address=0x4c5a600 --stop-address=0x4c5ac20 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-and-connect-context.asm
           # Collect every nearby branch/call reference to the caller's address and port sources.
