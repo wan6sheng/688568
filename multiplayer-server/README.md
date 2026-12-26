@@ -88,3 +88,7 @@ Kotlin models, decoders and response payload builders are in `GameRoleMessages.k
 ## Recovered XOR key
 
 The 2.1198.0 client key is now confirmed as ASCII `#{37348}` (8 bytes). `GamePacketCodec` and `GamePacketStreamDecoder` use this key by default for message IDs above 4, while IDs 1–4 remain unencrypted. See `analysis/zhuxian-xor-key-confirmed.md` for the static evidence chain.
+
+## Local test-login prototype
+
+The TCP server can be started with `GAME_TCP_ALLOW_TEST_LOGIN=true`. In that explicit test mode it accepts a non-empty account name/token in `CG_LOGIN` and replies with `GC_LOGIN_RET(result=0)` and empty role lists. This is not official SDK authentication and does not validate subscriptions or payments. The client may reach its empty-role/create-role screen, but role creation and scene entry are not implemented yet.
