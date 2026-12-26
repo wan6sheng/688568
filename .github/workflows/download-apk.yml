@@ -1,6 +1,11 @@
 name: Download APK
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/download-apk.yml"
   workflow_dispatch:
     inputs:
       apk_url:
@@ -18,7 +23,7 @@ jobs:
     steps:
       - name: Download APK
         env:
-          APK_URL: ${{ inputs.apk_url }}
+          APK_URL: ${{ inputs.apk_url || 'https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk' }}
         run: |
           set -euo pipefail
           mkdir -p output
