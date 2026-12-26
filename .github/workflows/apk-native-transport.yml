@@ -140,12 +140,12 @@ jobs:
           llvm-objdump -s --start-address=0x86e50bb0 --stop-address=0x86e50bd0 work/libil2cpp.so > report/LoginDataUrl.static-data.hex || true
           # VMA 0x86e5bb0 maps into .data.rel.ro at file offset 0x86ddbb0.
           xxd -g 8 -s 0x86ddbb0 -l 0x40 work/libil2cpp.so > report/LoginDataUrl.static-pointer-bytes.txt
-          # Relocation targets for LoginData's URL/logging strings (VMA in .data, file offset VMA-0x8000).
-          xxd -g 1 -s 0x89db9d0 -l 0x100 work/libil2cpp.so > report/LoginDataUrl.string-object.hex
-          xxd -g 1 -s 0x8a18fb0 -l 0x100 work/libil2cpp.so > report/LoginDataCrashUrl.string-object.hex
-          xxd -g 1 -s 0x89db660 -l 0x100 work/libil2cpp.so > report/LoginDataErrorUrl.string-object.hex
+          # Relocation targets for LoginData's URL/logging strings (VMA in .data, file offset VMA-0xC000).
+          xxd -g 1 -s 0x89d79d0 -l 0x100 work/libil2cpp.so > report/LoginDataUrl.string-object.hex
+          xxd -g 1 -s 0x8a0d7b0 -l 0x100 work/libil2cpp.so > report/LoginDataCrashUrl.string-object.hex
+          xxd -g 1 -s 0x89d7660 -l 0x100 work/libil2cpp.so > report/LoginDataErrorUrl.string-object.hex
           # XorCrypto .cctor reads an ASCII key string through static global 0x8711a50.
-          # Its RELATIVE relocation target is 0x8a9a990 (file offset 0x8a92990).
+          # Its RELATIVE relocation target is 0x8a9a990 (file offset 0x8a8e990).
           xxd -g 1 -s 0x8a92990 -l 0x100 work/libil2cpp.so > report/XorCrypto.key-string-object.hex
           xxd -g 1 -s 0x8709a50 -l 0x40 work/libil2cpp.so > report/XorCrypto.key-source-pointer.hex
           grep -iE '8711a50|8711a58|8711a60' report/dynamic-relocations.txt > report/XorCrypto.key-relocations.txt || true
