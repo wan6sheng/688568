@@ -55,3 +55,7 @@ It deliberately closes connections on `CG_LOGIN` (message ID 1): account/token v
 `RoleRequestMessages.kt` contains payload builders for `CG_CREATE_ROLE` (ID 23) and `CG_SELECT_ROLE` (ID 24), using tags recovered from their client serializers. These IDs are XOR-transformed by the game client; builders only create the Protobuf payload and cannot produce a client-usable frame until the runtime XOR key is recovered.
 
 The same package now includes `RoleResponseDecoders` for the recovered `GC_SELECT_ROLE_RET` and `GC_CREATE_ROLE_RET` first-field schemas. These are parsers for response payloads; they do not implement server-side role creation, persistence, or game-world entry.
+
+## Partial scene-entry decoder
+
+`GcEnterSceneDecoder` parses the recovered `GC_ENTER_SCENE` fields, including scene identifiers, activation IDs, server ID, float coordinates, creation time and server version strings. The numeric message ID for this message and the later scene-ready acknowledgement still require confirmation; the decoder is not yet connected to an original-client login session.
