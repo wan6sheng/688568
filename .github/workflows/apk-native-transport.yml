@@ -85,7 +85,8 @@ jobs:
           llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
           for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
           # Locate all app-code references to the static string consumed by XorCrypto's cctor.
-          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -B4 -A6 -E 'adrp[[:space:]]+x[0-9]+, 0x8711000' > report/xor-key-static-page-xrefs.txt || true
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so > work/app-code-index.asm
+          grep -B4 -A6 -E 'adrp[[:space:]]+x[0-9]+, 0x8711000' work/app-code-index.asm > report/xor-key-static-page-xrefs.txt || true
           wc -l report/xor-key-static-page-xrefs.txt
           for f in report/Game.SocketAPI.asm report/Game.XorCrypto.asm report/Game.SocketAPI.Connect.asm report/Game.SocketAPI.SendRecvPoll.asm report/Game.XorCrypto.key-init.asm; do test -s "$f"; done
           # Game-owned framing implementations: AutoTestNetwork and NetworkLogic.
@@ -161,7 +162,7 @@ jobs:
           llvm-objdump -d --start-address=0x476ddc8 --stop-address=0x476ded0 work/libil2cpp.so > report/LoginData.url-properties.asm
           llvm-objdump -d --start-address=0x4685f40 --stop-address=0x4685ffc work/libil2cpp.so > report/PlatformHelper.server-list-path.asm
           # Find code that initializes/reads LoginData.m_strLoginDataUrl's source global.
-          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -B6 -A8 -E '0x86e5000|#0xbb0' > report/LoginDataUrl.static-xrefs.txt || true
+          grep -B6 -A8 -E '0x86e5000|#0xbb0' work/app-code-index.asm > report/LoginDataUrl.static-xrefs.txt || true
           grep -n -B3 -A4 -E '#0xbb0|#0xbb8|#0xbc0' report/LoginDataUrl.static-xrefs.txt > report/LoginDataUrl.static-field-xrefs.txt || true
           # VMA 0x86e5bb0 maps into .data.rel.ro at file offset 0x86ddbb0.
           xxd -g 8 -s 0x86ddbb0 -l 0x40 work/libil2cpp.so > report/LoginDataUrl.static-pointer-bytes.txt
@@ -204,7 +205,7 @@ jobs:
           strings -a -n 1 -t x work/global-metadata.dat > report/global-metadata-strings.txt
           strings -el -n 1 -t x work/global-metadata.dat > report/global-metadata-utf16-strings.txt
           grep -iE '86e5bb0|476ddc8|476de50' report/dynamic-relocations.txt > report/LoginDataUrl.relocations.txt || true
-          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -E 'bl[[:space:]]+0x476ddc8|bl[[:space:]]+0x476de50|bl[[:space:]]+0x476e220' > report/LoginDataUrl.method-callers.txt || true
+          grep -E 'bl[[:space:]]+0x476ddc8|bl[[:space:]]+0x476de50|bl[[:space:]]+0x476e220' work/app-code-index.asm > report/LoginDataUrl.method-callers.txt || true
           for f in report/LoginData.static-constructor.asm report/LoginData.url-properties.asm report/PlatformHelper.server-list-path.asm; do test -s "$f"; done
           for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
