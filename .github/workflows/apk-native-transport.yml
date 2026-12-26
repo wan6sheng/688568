@@ -465,6 +465,22 @@ jobs:
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B18 -A22 -E '(bl|b)[[:space:]]+0x44943a8([[:space:]]|$)' > report/EndpointDispatch.alternate-caller-entry-xrefs.txt || true
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B18 -A22 -E '(bl|b)[[:space:]]+0x449438c([[:space:]]|$)' > report/EndpointDispatch.alternate-capture-call-xrefs.txt || true
           for f in report/EndpointDispatch.alternate-caller-0x449438c.asm; do test -s "$f"; done
+      - name: Round 72 trace SocketAPI.Connect caller and endpoint parameter flow
+        run: |
+          set -euo pipefail
+          # Full caller around the only direct callsite found for SocketAPI.Connect.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4958800 --stop-address=0x4958d40 work/libil2cpp.so > report/round72-SocketAPI-Connect-caller-context.asm
+          # Revisit the NetworkLogic handoff and endpoint writer with wider register context.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x51e09a0 --stop-address=0x51e0e80 work/libil2cpp.so > report/round72-endpoint-state-handoff-wide.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x46f98a0 --stop-address=0x46fa240 work/libil2cpp.so > report/round72-endpoint-capture-writer-wide.asm
+          # Server-list parser and conversion chain: preserve exact field loads, conversion, and callsites.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x476e220 --stop-address=0x476f800 work/libil2cpp.so > report/round72-serverlist-parser-fields.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x77a565c --stop-address=0x77a58a0 work/libil2cpp.so > report/round72-serverlist-field-conversion.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x7d6201c --stop-address=0x7d62564 work/libil2cpp.so > report/round72-address-conversion.asm
+          # Record direct callsites and candidate references; zero hits are valid findings.
+          grep -n -B20 -A24 -E 'bl[[:space:]]+0x552ce7c' work/app-code-index.asm > report/round72-SocketAPI-Connect-callers-expanded.txt || true
+          grep -n -B20 -A24 -E 'bl[[:space:]]+0x51e0a38' work/app-code-index.asm > report/round72-endpoint-handoff-callers-expanded.txt || true
+          for f in report/round72-SocketAPI-Connect-caller-context.asm report/round72-endpoint-state-handoff-wide.asm report/round72-endpoint-capture-writer-wide.asm report/round72-serverlist-parser-fields.asm report/round72-serverlist-field-conversion.asm report/round72-address-conversion.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
