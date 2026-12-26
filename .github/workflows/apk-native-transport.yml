@@ -51,6 +51,14 @@ jobs:
           llvm-objdump -d --start-address=0x5496790 --stop-address=0x5496950 work/libil2cpp.so > report/ProtoPacket.SendPacket.asm
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
+          llvm-objdump -d --start-address=0x51c12c0 --stop-address=0x51c1400 work/libil2cpp.so > report/ReceivePacket.dispatch-target.asm
+          llvm-objdump -d --start-address=0x51b8cfc --stop-address=0x51b8e80 work/libil2cpp.so > report/ProtoPacket.send-target.asm
+          llvm-objdump -d --start-address=0x59008c0 --stop-address=0x59009b0 work/libil2cpp.so > report/ProtoPacket.packet-conversion.asm
+          llvm-objdump -d --start-address=0x590eff0 --stop-address=0x590f6a0 work/libil2cpp.so > report/GC_ENTER_SCENE.deserialize.asm
+          llvm-objdump -d --start-address=0x59100d0 --stop-address=0x5910170 work/libil2cpp.so > report/CG_ENTER_SCENE_OK.serialize.asm
+          llvm-objdump -d --start-address=0x5913530 --stop-address=0x5913910 work/libil2cpp.so > report/GC_CREATE_NPC.deserialize.asm
+          llvm-objdump -d --start-address=0x59174c0 --stop-address=0x5919470 work/libil2cpp.so > report/GC_CREATE_PLAYER.deserialize.asm
+          for f in report/ReceivePacket.dispatch-target.asm report/ProtoPacket.send-target.asm report/ProtoPacket.packet-conversion.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm report/GC_CREATE_NPC.deserialize.asm report/GC_CREATE_PLAYER.deserialize.asm; do test -s "$f"; done
       - name: Collect native network strings
         run: |
           set -euo pipefail
