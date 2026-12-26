@@ -71,3 +71,7 @@ The server-list parser also declares separate sections for hot servers, normal s
 - `PlatformHelper._getServerListPath` calls the Android platform bridge `AndroidHelper.platformHelper` using the `getServerListPath` operation. The string table also contains the suffix `/ServerList.txt`. This is a local server-list path/fallback mechanism, distinct from the remote `LoginDataUrl`.
 
 The server-list acquisition URL is therefore still not a confirmed public endpoint. Do not substitute SDK development API hosts or the game-world TCP address for it.
+
+## LoginDataUrl placeholder resolution (run 42)
+
+The `LoginData.m_strLoginDataUrl` static source resolves through metadata literal record `0x2b00`, whose 8-byte value is `#{12387}`. This is a string-table placeholder, not a usable hostname or URL. The actual endpoint must be supplied/resolved by the game's runtime configuration path; no real login-list URL is confirmed by this literal. Do not use `#{12387}` as a URL or substitute the SDK development API domains.
