@@ -32,7 +32,7 @@ This is a generic multiplayer networking prototype, not a recreation of the game
 
 The stream decoder handles partial TCP reads and multiple coalesced frames. Unit tests cover header byte order, the XOR bypass range, repeating-key transformation, and partial-frame buffering.
 
-**Important:** the client runtime's actual `s_Key` bytes and `s_KeySize` initialization are not recovered yet. The codec intentionally requires a caller-supplied key for IDs outside 1–4; it does not invent one. Protobuf field numbers, login semantics, server discovery, and scene bootstrap are also still incomplete. This is a protocol-codec milestone, not proof that the original game client can log in.
+**Key recovery update:** the matching APK's `XorCrypto` static-constructor and IL2CPP string-literal metadata establish the repeating 8-byte ASCII key `#{37348}` (`23 7B 33 37 33 34 38 7D`), and `GameProtocolCrypto` supplies a defensive copy to the codec. This supersedes the earlier unresolved-key note. The frame format and key are statically recovered, but this is still not proof that the original game client can log in: server-list selection/redirection, authentication semantics, complete role/scene state, and live original-client interoperability remain to be verified.
 
 ## Recovered login/heartbeat payload builders
 
