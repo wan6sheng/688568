@@ -226,7 +226,7 @@ private class ProtoCursor(private val bytes: ByteArray) {
         when (wire) {
             0 -> varint()
             1 -> advance(8)
-            2 -> advance(bytes().size)
+            2 -> { bytes() }
             5 -> advance(4)
             else -> throw IllegalArgumentException("unsupported protobuf wire type $wire")
         }
