@@ -33,3 +33,9 @@ This is a generic multiplayer networking prototype, not a recreation of the game
 The stream decoder handles partial TCP reads and multiple coalesced frames. Unit tests cover header byte order, the XOR bypass range, repeating-key transformation, and partial-frame buffering.
 
 **Important:** the client runtime's actual `s_Key` bytes and `s_KeySize` initialization are not recovered yet. The codec intentionally requires a caller-supplied key for IDs outside 1–4; it does not invent one. Protobuf field numbers, login semantics, server discovery, and scene bootstrap are also still incomplete. This is a protocol-codec milestone, not proof that the original game client can log in.
+
+## Recovered login/heartbeat payload builders
+
+`GameProtoMessages.kt` adds payload-only builders for `CG_LOGIN` (message ID 1), `XX_REQUEST_HEARTBEAT` (ID 3), and `XX_RESPONSE_HEARTBEAT` (ID 4). The CG_LOGIN field numbers/wire types are recovered from the client serializer; heartbeat field declarations are correlated with their IL2CPP metadata. Login response field tags 1–15 are documented separately in the repository analysis report.
+
+The builders preserve optional-field presence (nullable values) and do not invent account tokens, server endpoints, or XOR keys. They are serialization/test scaffolding, not a working authentication implementation.
