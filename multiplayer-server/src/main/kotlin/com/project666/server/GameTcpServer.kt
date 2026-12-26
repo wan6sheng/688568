@@ -5,11 +5,11 @@ import java.net.Socket
 import kotlin.concurrent.thread
 
 /**
- * Minimal original-protocol TCP probe. It implements framing and heartbeat
- * response only. Login is deliberately not accepted until authentication,
- * account state and role-list semantics are implemented.
+ * Original-protocol TCP test server. It implements framing, heartbeat and an
+ * explicitly opt-in local test login that returns an empty role list. It does
+ * not validate official SDK tokens or implement role creation/gameplay yet.
  */
-class GameTcpServer(private val port: Int, private val bindHost: String = "0.0.0.0") {
+class GameTcpServer(\n    private val port: Int,\n    private val bindHost: String = "0.0.0.0",\n    private val allowLocalTestLogin: Boolean = System.getenv("GAME_TCP_ALLOW_TEST_LOGIN") == "true"\n) {
     fun start() {
         require(port in 1..65535) { "GAME_TCP_PORT must be between 1 and 65535" }
         thread(name = "project666-game-tcp-accept", isDaemon = true) {
@@ -55,9 +55,19 @@ class GameTcpServer(private val port: Int, private val bindHost: String = "0.0.0
                                 output.flush()
                             }
                             1 -> {
-                                // Do not fabricate a successful login or a third-party token check.
-                                System.err.println("Game TCP probe: CG_LOGIN received; auth is not implemented, closing test connection")
-                                return
+                                val credentials = CgLoginDecoder.decode(packet.payload)
+                                if (allowLocalTestLogin &&
+                                    !credentials.accountName.isNullOrBlank() &&
+                                    !credentials.token.isNullOrBlank()
+                                ) {
+                                    // This is a local test account path, not official SDK/token validation.
+                                    output.write(GamePacketCodec.encode(2, GcLoginRetPayload().toPayload()))
+                                    output.flush()
+                                    System.out.println("Accepted local test login for account ${credentials.accountName}")
+                                } else {
+                                    System.err.println("Game TCP test login disabled or missing account/token; closing connection")
+                                    return
+                                }
                             }
                             else -> {
                                 System.err.println("Game TCP probe: unsupported inbound message ID ${packet.messageId}; closing test connection")
