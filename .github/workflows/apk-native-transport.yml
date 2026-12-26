@@ -85,6 +85,10 @@ jobs:
           llvm-objdump -d --start-address=0x59174c0 --stop-address=0x5919470 work/libil2cpp.so > report/GC_CREATE_PLAYER.deserialize.asm
           for f in report/ReceivePacket.dispatch-target.asm report/ProtoPacket.send-target.asm report/ProtoPacket.packet-conversion.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm report/GC_CREATE_NPC.deserialize.asm report/GC_CREATE_PLAYER.deserialize.asm; do test -s "$f"; done
           llvm-objdump -d --start-address=0x734803c --stop-address=0x7348500 work/libil2cpp.so > report/transport-delegate-target.asm
+          llvm-objdump -d --start-address=0x7348080 --stop-address=0x734c000 work/libil2cpp.so > report/transport-delegate-dispatch-expanded.asm
+          llvm-objdump -d --start-address=0x7359000 --stop-address=0x735e000 work/libil2cpp.so > report/stream-and-receive-dispatch-expanded.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x7348000 --stop-address=0x734c000 work/libil2cpp.so | grep -E 'blr[[:space:]]+x[0-9]+' > report/transport-indirect-call-sites.txt || true
+          llvm-objdump -d --no-show-raw-insn --start-address=0x7359000 --stop-address=0x735e000 work/libil2cpp.so | grep -E 'blr[[:space:]]+x[0-9]+' > report/stream-indirect-call-sites.txt || true
           llvm-objdump -d --start-address=0x735d51c --stop-address=0x735d700 work/libil2cpp.so > report/receive-message-helper.asm
           llvm-objdump -d --start-address=0x7359a74 --stop-address=0x7359c80 work/libil2cpp.so > report/stream-copy-helper.asm
           llvm-objdump -d --start-address=0x58f9508 --stop-address=0x58f96a0 work/libil2cpp.so > report/protobuf-read-helper-a.asm
