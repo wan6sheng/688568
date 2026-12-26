@@ -53,6 +53,13 @@ jobs:
           grep -Ei '(socket|connect|send|recv|read|write|poll|select|epoll|SSL|BIO|curl|getaddrinfo|fcntl|shutdown)' report/dynamic-relocations.txt > report/network-relocations.txt || true
           test -s report/dynamic-symbols.txt
           test -s report/dynamic-relocations.txt
+      - name: Disassemble native networking exports and PLT
+        run: |
+          set -euo pipefail
+          llvm-objdump -d -j .plt work/libil2cpp.so > report/native-plt.asm
+          llvm-objdump -d --start-address=0x82a3f54 --stop-address=0x82a40dc work/libil2cpp.so > report/ReadZStream.WriteZStream.asm
+          llvm-objdump -d --start-address=0x82a4138 --stop-address=0x82a4180 work/libil2cpp.so > report/NativeSocketExports.asm
+          for f in report/native-plt.asm report/ReadZStream.WriteZStream.asm report/NativeSocketExports.asm; do test -s "$f"; done
       - name: Disassemble recovered native method RVAs
         run: |
           set -euo pipefail
