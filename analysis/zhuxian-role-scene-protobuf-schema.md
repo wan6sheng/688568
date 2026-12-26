@@ -62,7 +62,7 @@ Deserializer RVA `0x590c4a0`; tags observed in its dispatch comparisons:
 | 8 | bodyvisual | int | 0x40 | 0 |
 | 9 | createroletime | long | 0x48 | 0 |
 
-## Scene entry — GC_ENTER_SCENE (server message; numeric message ID not confirmed here)
+## Scene entry — GC_ENTER_SCENE (message ID 32)
 
 Deserializer RVA `0x590effc`; tag comparisons and matching metadata declarations:
 
@@ -82,9 +82,24 @@ Deserializer RVA `0x590effc`; tag comparisons and matching metadata declarations
 | 12 | servercompilerdatetime | string | 0x62 | 2 |
 | 13 | worldbossLevel | int | 0x68 | 0 |
 
+## Client scene-ready acknowledgement — CG_ENTER_SCENE_OK (message ID 33)
+
+Serializer RVA `0x590fcf8`; tags recovered from the wider run-26 disassembly context:
+
+| Field | Name | Type | Tag | Wire |
+|---:|---|---|---:|---|
+| 1 | isOK | int | 0x08 | 0 |
+| 2 | OKCount | int | 0x10 | 0 |
+| 3 | noticetip | string | 0x1A | 2 |
+| 4 | noticecon | string | 0x22 | 2 |
+| 5 | restype | string | 0x2A | 2 |
+| 6 | ressubtype | string | 0x32 | 2 |
+| 7 | resData | int | 0x38 | 0 |
+| 8 | resVersion | int | 0x40 | 0 |
+
 ## Remaining uncertainty
 
-- `CG_ENTER_SCENE_OK` serializer metadata gives its method RVA, but the run-25 disassembly slice did not expose the field-tag writes. Its schema remains pending a corrected method-range capture.
+- The later scene payloads, resource-download handshake and all mandatory server-to-client world bootstrap packets remain to be mapped.
 - Message IDs 23–26 are above 4 and therefore pass through the client's XOR transform. The actual runtime XOR key remains unresolved, so these payload schemas do not yet produce client-usable encrypted packets.
 - Role creation and selection result semantics, role persistence, server IDs, map bootstrap, and subsequent scene packets are not implemented or verified.
 - These findings recover client packet structure; they do not prove that a compatible server can authenticate or enter the world.
