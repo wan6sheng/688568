@@ -81,6 +81,14 @@ jobs:
           llvm-objdump -d --start-address=0x552d558 --stop-address=0x552d7d0 work/libil2cpp.so > report/Game.SocketAPI.SendRecvPoll.asm
           llvm-objdump -d --start-address=0x552da48 --stop-address=0x552db30 work/libil2cpp.so > report/Game.XorCrypto.key-init.asm
           for f in report/Game.SocketAPI.asm report/Game.XorCrypto.asm report/Game.SocketAPI.Connect.asm report/Game.SocketAPI.SendRecvPoll.asm report/Game.XorCrypto.key-init.asm; do test -s "$f"; done
+          # Game-owned framing implementations: AutoTestNetwork and NetworkLogic.
+          llvm-objdump -d --start-address=0x4957f18 --stop-address=0x4958e3c work/libil2cpp.so > report/AutoTestNetwork.full.asm
+          llvm-objdump -d --start-address=0x4957f18 --stop-address=0x49584c4 work/libil2cpp.so > report/AutoTestNetwork.output-input.asm
+          llvm-objdump -d --start-address=0x4958410 --stop-address=0x4958944 work/libil2cpp.so > report/AutoTestNetwork.input-packet-crypto.asm
+          llvm-objdump -d --start-address=0x4c59a30 --stop-address=0x4c5a744 work/libil2cpp.so > report/NetworkLogic.send-input-crypto.asm
+          llvm-objdump -d --start-address=0x4c5a018 --stop-address=0x4c5a744 work/libil2cpp.so > report/NetworkLogic.input-packet-crypto.asm
+          llvm-objdump -d --start-address=0x4c5a744 --stop-address=0x4c5aed8 work/libil2cpp.so > report/NetworkLogic.connect-update.asm
+          for f in report/AutoTestNetwork.full.asm report/AutoTestNetwork.output-input.asm report/AutoTestNetwork.input-packet-crypto.asm report/NetworkLogic.send-input-crypto.asm report/NetworkLogic.input-packet-crypto.asm report/NetworkLogic.connect-update.asm; do test -s "$f"; done
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
           llvm-objdump -d --start-address=0x51c12c0 --stop-address=0x51c1400 work/libil2cpp.so > report/ReceivePacket.dispatch-target.asm
