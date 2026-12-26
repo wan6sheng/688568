@@ -59,6 +59,14 @@ jobs:
           llvm-objdump -d --start-address=0x5913530 --stop-address=0x5913910 work/libil2cpp.so > report/GC_CREATE_NPC.deserialize.asm
           llvm-objdump -d --start-address=0x59174c0 --stop-address=0x5919470 work/libil2cpp.so > report/GC_CREATE_PLAYER.deserialize.asm
           for f in report/ReceivePacket.dispatch-target.asm report/ProtoPacket.send-target.asm report/ProtoPacket.packet-conversion.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm report/GC_CREATE_NPC.deserialize.asm report/GC_CREATE_PLAYER.deserialize.asm; do test -s "$f"; done
+          llvm-objdump -d --start-address=0x734803c --stop-address=0x73481c0 work/libil2cpp.so > report/transport-delegate-target.asm
+          llvm-objdump -d --start-address=0x735d51c --stop-address=0x735d700 work/libil2cpp.so > report/receive-message-helper.asm
+          llvm-objdump -d --start-address=0x7359a74 --stop-address=0x7359c80 work/libil2cpp.so > report/stream-copy-helper.asm
+          llvm-objdump -d --start-address=0x58f9508 --stop-address=0x58f96a0 work/libil2cpp.so > report/protobuf-read-helper-a.asm
+          llvm-objdump -d --start-address=0x58fa670 --stop-address=0x58fa850 work/libil2cpp.so > report/protobuf-read-helper-b.asm
+          llvm-objdump -d --start-address=0x58f9d18 --stop-address=0x58f9ef0 work/libil2cpp.so > report/protobuf-read-helper-c.asm
+          llvm-objdump -d --start-address=0x58f9e48 --stop-address=0x58fa020 work/libil2cpp.so > report/protobuf-read-helper-d.asm
+          for f in report/transport-delegate-target.asm report/receive-message-helper.asm report/stream-copy-helper.asm report/protobuf-read-helper-a.asm report/protobuf-read-helper-b.asm report/protobuf-read-helper-c.asm report/protobuf-read-helper-d.asm; do test -s "$f"; done
       - name: Collect native network strings
         run: |
           set -euo pipefail
