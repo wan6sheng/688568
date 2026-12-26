@@ -92,6 +92,11 @@ jobs:
           llvm-objdump -d --start-address=0x58f9d18 --stop-address=0x58f9ef0 work/libil2cpp.so > report/protobuf-read-helper-c.asm
           llvm-objdump -d --start-address=0x58f9e48 --stop-address=0x58fa020 work/libil2cpp.so > report/protobuf-read-helper-d.asm
           for f in report/transport-delegate-target.asm report/receive-message-helper.asm report/stream-copy-helper.asm report/protobuf-read-helper-a.asm report/protobuf-read-helper-b.asm report/protobuf-read-helper-c.asm report/protobuf-read-helper-d.asm; do test -s "$f"; done
+      - name: Find direct native calls to libc networking APIs
+        run: |
+          set -euo pipefail
+          llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -E 'bl[[:space:]].*<(socket|connect|send|sendmsg|recvfrom|recvmsg|poll|select|getaddrinfo)@plt>' > report/native-network-call-sites.txt || true
+          wc -l report/native-network-call-sites.txt
       - name: Collect native network strings
         run: |
           set -euo pipefail
