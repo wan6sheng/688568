@@ -132,6 +132,9 @@ jobs:
           llvm-objdump -d --start-address=0x4778a10 --stop-address=0x47790a4 work/libil2cpp.so > report/LoginData.static-constructor.asm
           llvm-objdump -d --start-address=0x476ddc8 --stop-address=0x476ded0 work/libil2cpp.so > report/LoginData.url-properties.asm
           llvm-objdump -d --start-address=0x4685f40 --stop-address=0x4685ffc work/libil2cpp.so > report/PlatformHelper.server-list-path.asm
+          # Find code that initializes/reads LoginData.m_strLoginDataUrl's source global.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -B6 -A8 -E '0x86e5000|#0xbb0' > report/LoginDataUrl.static-xrefs.txt || true
+          grep -n -B3 -A4 -E '#0xbb0|#0xbb8|#0xbc0' report/LoginDataUrl.static-xrefs.txt > report/LoginDataUrl.static-field-xrefs.txt || true
           for f in report/LoginData.static-constructor.asm report/LoginData.url-properties.asm report/PlatformHelper.server-list-path.asm; do test -s "$f"; done
           for f in report/CG_CREATE_ROLE.serialize.asm report/CG_SELECT_ROLE.serialize.asm report/GC_SELECT_ROLE_RET.deserialize.asm report/GC_CREATE_ROLE_RET.deserialize.asm report/GC_ENTER_SCENE.deserialize.asm report/CG_ENTER_SCENE_OK.serialize.asm; do test -s "$f"; done
           for f in report/CG_LOGIN.serialize.asm report/GC_LOGIN_RET.deserialize.asm report/XX_REQUEST_HEARTBEAT.deserialize.asm report/XX_REQUEST_HEARTBEAT.serialize.asm report/XX_RESPONSE_HEARTBEAT.serialize-deserialize.asm; do test -s "$f"; done
