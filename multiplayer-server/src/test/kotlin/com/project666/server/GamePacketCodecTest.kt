@@ -3,7 +3,6 @@ package com.project666.server
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class GamePacketCodecTest {
     @Test
@@ -20,9 +19,12 @@ class GamePacketCodecTest {
         val plain = byteArrayOf(0x10, 0x20, 0x30)
         val bypass = GamePacketCodec.encode(4, plain)
         assertContentEquals(plain, GamePacketCodec.decode(bypass).payload)
-        assertFailsWith<IllegalArgumentException> {
-            GamePacketCodec.encode(5, plain)
-        }
+        val encrypted = GamePacketCodec.encode(5, plain)
+        assertContentEquals(
+            byteArrayOf(0x33, 0x5B, 0x03),
+            encrypted.copyOfRange(GamePacketCodec.HEADER_SIZE, encrypted.size)
+        )
+        assertContentEquals(plain, GamePacketCodec.decode(encrypted).payload)
     }
 
     @Test
