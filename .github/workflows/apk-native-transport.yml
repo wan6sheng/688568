@@ -321,6 +321,17 @@ jobs:
           llvm-objdump -d --start-address=0x58f9d18 --stop-address=0x58f9ef0 work/libil2cpp.so > report/protobuf-read-helper-c.asm
           llvm-objdump -d --start-address=0x58f9e48 --stop-address=0x58fa020 work/libil2cpp.so > report/protobuf-read-helper-d.asm
           for f in report/transport-delegate-target.asm report/receive-message-helper.asm report/stream-copy-helper.asm report/protobuf-read-helper-a.asm report/protobuf-read-helper-b.asm report/protobuf-read-helper-c.asm report/protobuf-read-helper-d.asm; do test -s "$f"; done
+      - name: Round 62 inspect frame writers, list parser, and XOR key callers
+        run: |
+          set -euo pipefail
+          llvm-objdump -d --start-address=0x4c59a30 --stop-address=0x4c59c80 work/libil2cpp.so > report/round62-send-frame-writer.asm
+          llvm-objdump -d --start-address=0x4c5a018 --stop-address=0x4c5a708 work/libil2cpp.so > report/round62-receive-frame-parser.asm
+          llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716b20 work/libil2cpp.so > report/round62-byteorder-helpers.asm
+          llvm-objdump -d --start-address=0x476e220 --stop-address=0x476f800 work/libil2cpp.so > report/round62-serverlist-init-and-parsers.asm
+          llvm-objdump -d --start-address=0x552d898 --stop-address=0x552db30 work/libil2cpp.so > report/round62-xor-transform-and-key-setter.asm
+          # Scan the focused send/receive and metadata-initialization regions for direct BL targets.
+          grep -nE 'bl[[:space:]]+0x(552da48|552d898|552d9b0|7716640|77166a4)' report/*.asm > report/round62-known-helper-callers.txt || true
+          for f in report/round62-send-frame-writer.asm report/round62-receive-frame-parser.asm report/round62-byteorder-helpers.asm report/round62-serverlist-init-and-parsers.asm report/round62-xor-transform-and-key-setter.asm; do test -s "$f"; done
       - name: Find direct native calls to libc networking APIs
         run: |
           set -euo pipefail
