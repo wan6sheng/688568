@@ -64,9 +64,10 @@ jobs:
           llvm-objdump -d --start-address=0x8352814 --stop-address=0x83528c0 work/libil2cpp.so > report/read-zstream-callback.asm
           llvm-objdump -d --start-address=0x83562a0 --stop-address=0x8356350 work/libil2cpp.so > report/write-zstream-callback.asm
           llvm-objdump -d --start-address=0x82a40dc --stop-address=0x82a4138 work/libil2cpp.so > report/write-zstream-finalize.asm
-          llvm-objdump -s --start-address=0x1313370 --stop-address=0x13133a0 work/libil2cpp.so > report/native-socket-symbol-name.txt
-          llvm-objdump -s --start-address=0x1305370 --stop-address=0x1305450 work/libil2cpp.so >> report/native-socket-symbol-name.txt
-          for f in report/native-plt.asm report/ReadZStream.WriteZStream.asm report/NativeSocketExports.asm report/native-symbol-resolver.asm report/native-delegate-invoker.asm report/read-zstream-callback.asm report/write-zstream-callback.asm report/write-zstream-finalize.asm report/native-socket-symbol-name.txt; do test -s "$f"; done
+          llvm-objdump -d --start-address=0x833c4ac --stop-address=0x833cdb8 work/libil2cpp.so > report/native-resolver-core.asm
+          llvm-objdump -d --start-address=0x82ef574 --stop-address=0x82ef700 work/libil2cpp.so > report/native-resolver-init.asm
+          strings -a -t x work/libil2cpp.so | grep -Ei 'CreateNLSocket|ReadEvents|CloseNLSocket|ReadZStream|WriteZStream|SystemNative_(Socket|Connect|Send|Receive|Poll)' > report/native-network-symbol-strings.txt || true
+          for f in report/native-plt.asm report/ReadZStream.WriteZStream.asm report/NativeSocketExports.asm report/native-symbol-resolver.asm report/native-delegate-invoker.asm report/read-zstream-callback.asm report/write-zstream-callback.asm report/write-zstream-finalize.asm report/native-resolver-core.asm report/native-resolver-init.asm; do test -s "$f"; done
       - name: Disassemble recovered native method RVAs
         run: |
           set -euo pipefail
