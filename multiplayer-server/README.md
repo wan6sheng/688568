@@ -39,3 +39,7 @@ The stream decoder handles partial TCP reads and multiple coalesced frames. Unit
 `GameProtoMessages.kt` adds payload-only builders for `CG_LOGIN` (message ID 1), `XX_REQUEST_HEARTBEAT` (ID 3), and `XX_RESPONSE_HEARTBEAT` (ID 4). The CG_LOGIN field numbers/wire types are recovered from the client serializer; heartbeat field declarations are correlated with their IL2CPP metadata. Login response field tags 1–15 are documented separately in the repository analysis report.
 
 The builders preserve optional-field presence (nullable values) and do not invent account tokens, server endpoints, or XOR keys. They are serialization/test scaffolding, not a working authentication implementation.
+
+## Partial login-response decoder
+
+`GcLoginRetDecoder` now parses the first 15 recovered `GC_LOGIN_RET` fields: result/error values and initial role GUID/name/profession/level/sex/appearance lists. Unknown later fields are skipped so the parser can tolerate additional server fields. This is intentionally a partial decoder; later world/scene fields are not yet modeled.
