@@ -9,7 +9,7 @@ import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import io.ktor.serialization.kotlinx.*
 import kotlinx.serialization.json.*
-import java.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -30,8 +30,8 @@ fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     embeddedServer(CIO, host = "0.0.0.0", port = port) {
         install(WebSockets) {
-            pingPeriod = Duration.ofSeconds(20)
-            timeout = Duration.ofSeconds(40)
+            pingPeriod = 20.seconds
+            timeout = 40.seconds
             maxFrameSize = 64 * 1024
             masking = false
         }
@@ -65,14 +65,16 @@ fun main() {
                                 broadcast(room, buildJsonObject { put("type","player_joined"); put("player",p.asJson()) }.toString(), except = p.id)
                             }
                             "move" -> {
-                                val p = player ?: run { send("""{"type":"error","error":"join_first"}"""); continue }
+                                val p = player
+                                if (p == null) { send("""{"type":"error","error":"join_first"}"""); continue }
                                 p.x = msg["x"]?.jsonPrimitive?.doubleOrNull?.coerceIn(-100000.0,100000.0) ?: p.x
                                 p.y = msg["y"]?.jsonPrimitive?.doubleOrNull?.coerceIn(-100000.0,100000.0) ?: p.y
                                 p.z = msg["z"]?.jsonPrimitive?.doubleOrNull?.coerceIn(-100000.0,100000.0) ?: p.z
                                 broadcast(p.room, buildJsonObject { put("type","player_moved"); put("player",p.asJson()) }.toString(), except = p.id)
                             }
                             "chat" -> {
-                                val p = player ?: run { send("""{"type":"error","error":"join_first"}"""); continue }
+                                val p = player
+                                if (p == null) { send("""{"type":"error","error":"join_first"}"""); continue }
                                 val text = msg["text"]?.jsonPrimitive?.contentOrNull?.take(300).orEmpty()
                                 if (text.isNotBlank()) broadcast(p.room, buildJsonObject {
                                     put("type","chat"); put("playerId",p.id); put("name",p.name); put("text",text)
