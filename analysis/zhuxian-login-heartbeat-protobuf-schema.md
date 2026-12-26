@@ -84,3 +84,24 @@ This table is deliberately limited to the first 15 fields whose tags are visible
 - The first 15 `GC_LOGIN_RET` tags are directly observed in the deserializer and correlated to the metadata field order.
 - No account/token issuer, server endpoint, server-side login acceptance logic, or successful original-client login is established by this static schema recovery.
 - Do not fabricate a successful login response or reuse real third-party tokens. The Kotlin implementation is a protocol codec/test scaffold only.
+
+## GC_LOGIN_RET result enum
+
+The matching metadata declares these response result values:
+
+| Value | Name |
+|---:|---|
+| 0 | SUCCESS |
+| 1 | FAIL_VALIDATEPROCESS |
+| 2 | FAIL_READROLELIST |
+| 3 | FAIL_ALREADYLOGIN |
+| 4 | FAIL_QUEUEFULL |
+| 5 | FAIL_NEEDFORCEENTER |
+| 6 | FAIL_PACKETNOTMATCH |
+| 7 | FAIL_VERSIONNOTMATCH |
+| 8 | FAIL_ONLYALLOWGM |
+| 9 | FAIL_IPWHITELISTLIMIT |
+| 10 | FAIL_PLATFORMRESTRICT |
+| 11 | FAIL_PCNOTALLOWLOGIN |
+
+This is a client-side enum definition, not evidence that the private server can satisfy the corresponding authentication, version, or platform checks.
