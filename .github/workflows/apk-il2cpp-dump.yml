@@ -1,0 +1,75 @@
+name: Extract Unity IL2CPP Metadata
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apk-il2cpp-dump.yml"
+permissions:
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+      - name: Download game APK
+        run: |
+          set -euo pipefail
+          mkdir -p work report
+          curl --fail --location --show-error --retry 3 \
+            --output work/game.apk \
+            "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+          sha256sum work/game.apk | tee report/SHA256SUMS.txt
+      - name: Extract IL2CPP binary and metadata
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile, os
+          apk = "work/game.apk"
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+              candidates = [
+                  ("lib/arm64-v8a/libil2cpp.so", "work/libil2cpp.so"),
+                  ("assets/bin/Data/Managed/Metadata/global-metadata.dat", "work/global-metadata.dat"),
+              ]
+              for src, dst in candidates:
+                  if src not in names:
+                      raise SystemExit("Missing required APK entry: " + src)
+                  os.makedirs(os.path.dirname(dst), exist_ok=True)
+                  with z.open(src) as inp, open(dst, "wb") as out:
+                      while True:
+                          block = inp.read(8 * 1024 * 1024)
+                          if not block: break
+                          out.write(block)
+                  print(src, os.path.getsize(dst))
+          PY
+      - name: Download Il2CppDumper
+        run: |
+          set -euo pipefail
+          curl --fail --location --show-error \
+            "https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.46/Il2CppDumper-net6-v6.7.46.zip" \
+            -o work/Il2CppDumper.zip
+          mkdir -p work/dumper
+          unzip -q work/Il2CppDumper.zip -d work/dumper
+          find work/dumper -maxdepth 2 -type f -printf '%p\n' | head -80
+      - name: Dump IL2CPP metadata
+        run: |
+          set -euo pipefail
+          DLL=$(find work/dumper -maxdepth 2 -name 'Il2CppDumper.dll' -print -quit)
+          test -n "$DLL"
+          mkdir -p report/il2cpp
+          dotnet "$DLL" work/libil2cpp.so work/global-metadata.dat report/il2cpp
+          test -s report/il2cpp/dump.cs
+          test -s report/il2cpp/script.json
+          grep -Ein "login|account|server|role|player|scene|world|battle|inventory|item|quest|currency|coin|vip|gateway|network|socket|packet|message" report/il2cpp/dump.cs > report/il2cpp/game-symbol-hits.txt || true
+          wc -l report/il2cpp/game-symbol-hits.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zhuxian-il2cpp-dump
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
