@@ -62,7 +62,7 @@ jobs:
           DLL=$(find work/dumper -maxdepth 2 -name 'Il2CppDumper.dll' -print -quit)
           test -n "$DLL"
           mkdir -p report/il2cpp
-          dotnet "$DLL" work/libil2cpp.so work/global-metadata.dat report/il2cpp
+          printf "\\n" | script -q -e -c "dotnet \\"$DLL\\" work/libil2cpp.so work/global-metadata.dat report/il2cpp" /dev/null
           test -s report/il2cpp/dump.cs
           test -s report/il2cpp/script.json
           grep -Ein "login|account|server|role|player|scene|world|battle|inventory|item|quest|currency|coin|vip|gateway|network|socket|packet|message" report/il2cpp/dump.cs > report/il2cpp/game-symbol-hits.txt || true
