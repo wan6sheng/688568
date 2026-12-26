@@ -341,6 +341,16 @@ jobs:
           set -euo pipefail
           strings -a -n 5 work/libil2cpp.so | grep -Ei 'tcp|udp|socket|networkstream|connect|heartbeat|packet|protobuf|gateway|serverlist|server_list|encrypt|decrypt|compress|login|worldserver|gameserver|http' | sort -u > report/native-network-strings.txt || true
           wc -l report/native-network-strings.txt
+      - name: Trace XOR key static-field assignment
+        run: |
+          set -euo pipefail
+          llvm-objdump -d --start-address=0x51c2ab0 --stop-address=0x51c2d80 work/libil2cpp.so > report/XorCrypto.key-static-assignment-target.asm
+          llvm-objdump -d --start-address=0x51bfb38 --stop-address=0x51bfd80 work/libil2cpp.so > report/XorCrypto.key-metadata-assignment-target.asm
+          llvm-objdump -d --start-address=0x53e9c24 --stop-address=0x53e9d54 work/libil2cpp.so > report/XorCrypto.key-usage-resolver.asm
+          llvm-objdump -d --start-address=0x552d890 --stop-address=0x552db20 work/libil2cpp.so > report/XorCrypto.key-init-and-use-full.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x51c0000 --stop-address=0x51c4000 work/libil2cpp.so | grep -E 'bl[[:space:]]+0x51c2ab0|bl[[:space:]]+0x51bfb38' > report/XorCrypto.static-assignment-callers.txt || true
+          readelf -rW work/libil2cpp.so | grep -E '86ebd28|86ebd30|86ebd38|8711a50|8711a58|8711a60' > report/XorCrypto.key-global-relocations.txt || true
+          for f in report/XorCrypto.key-static-assignment-target.asm report/XorCrypto.key-metadata-assignment-target.asm report/XorCrypto.key-usage-resolver.asm report/XorCrypto.key-init-and-use-full.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
