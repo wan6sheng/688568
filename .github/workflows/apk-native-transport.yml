@@ -106,6 +106,36 @@ jobs:
           llvm-objdump -d --start-address=0x73599c0 --stop-address=0x7359b20 work/libil2cpp.so > report/XorCrypto.static-data-init-full.asm
           llvm-objdump -d --start-address=0x4250c50 --stop-address=0x4250d40 work/libil2cpp.so > report/XorCrypto.metadata-entry-compare.asm
           grep -iE '8a9a990|8a7f500|8a05278|8711a50' report/dynamic-relocations.txt > report/XorCrypto.static-data-relocations.txt || true
+          # Decode IL2CPP metadata-usage entries for the two XorCrypto cctor indices.
+          python3 - <<'PY'
+          import struct
+          so = open("work/libil2cpp.so", "rb").read()
+          md = open("work/global-metadata.dat", "rb").read()
+          magic, version, lit_off, lit_size, data_off, data_size = struct.unpack_from("<6I", md, 0)
+          # PT_LOAD mapping: VA 0x8A9A990 -> file 0x8A8E990; second entry array index * 8.
+          table_file = 0x8A8E990
+          with open("report/XorCrypto.metadata-usage-entry-decode.txt", "w", encoding="utf-8") as out:
+              out.write(f"metadata magic=0x{magic:08x} version={version} literal_table=0x{lit_off:x}/0x{lit_size:x} data=0x{data_off:x}/0x{data_size:x}\\n")
+              for usage_index in (0xB757, 0x5297):
+                  pos = table_file + usage_index * 8
+                  raw = struct.unpack_from("<Q", so, pos)[0]
+                  out.write(f"usage_index=0x{usage_index:x} table_file_offset=0x{pos:x} raw=0x{raw:016x}\\n")
+                  # IL2CPP metadata-usage tokens commonly encode a usage-kind nibble plus a metadata index.
+                  token = raw & 0xffffffff
+                  kind = token & 0xf0000000
+                  item = token & 0x0fffffff
+                  out.write(f"  token=0x{token:08x} kind=0x{kind:08x} item=0x{item:x}\\n")
+                  if item * 8 + lit_off + 8 <= lit_off + lit_size:
+                      row = lit_off + item * 8
+                      length, data_index = struct.unpack_from("<II", md, row)
+                      start = data_off + data_index
+                      value = md[start:start+length]
+                      out.write(f"  literal_row=0x{row:x} length={length} data_index=0x{data_index:x} raw={value!r} utf8={value.decode('utf-8', errors='replace')!r}\\n")
+                  else:
+                      out.write("  candidate literal index out of range\\n")
+          PY
+          xxd -g 1 -s 0x8aea548 -l 0x40 work/libil2cpp.so > report/XorCrypto.usage-entry-B757.hex
+          xxd -g 1 -s 0x8ab7e48 -l 0x40 work/libil2cpp.so > report/XorCrypto.usage-entry-5297.hex
           llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716ab0 work/libil2cpp.so > report/BitConverter.short-int-and-network-order.asm
           llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
           for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
