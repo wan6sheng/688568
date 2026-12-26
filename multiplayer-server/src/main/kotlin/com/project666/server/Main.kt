@@ -26,6 +26,7 @@ private val players = ConcurrentHashMap<String, Player>()
 private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
 fun main() {
+    System.getenv("GAME_TCP_PORT")?.toIntOrNull()?.let { GameTcpServer(it).start() }
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     embeddedServer(CIO, host = "0.0.0.0", port = port) {
         install(WebSockets) {
