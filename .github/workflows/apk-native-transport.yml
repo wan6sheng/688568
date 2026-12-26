@@ -13,13 +13,17 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Install LLVM disassembler
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+          command -v llvm-objdump
       - name: Download exact target APK
         run: |
           set -euo pipefail
           mkdir -p work report
-          curl --fail --location --show-error --retry 3 \
-            --output work/game.apk \
-            "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+          curl --fail --location --show-error --retry 3 --output work/game.apk "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
           sha256sum work/game.apk | tee report/SHA256SUMS.txt
       - name: Extract matching ARM64 IL2CPP binary
         run: |
@@ -37,28 +41,20 @@ jobs:
                       out.write(b)
           print("Extracted bytes:", os.path.getsize("work/libil2cpp.so"))
           PY
-          file work/libil2cpp.so | tee report/elf-file.txt
           readelf -h work/libil2cpp.so > report/elf-header.txt
-          readelf -l work/libil2cpp.so > report/elf-load-segments.txt
           readelf -S work/libil2cpp.so > report/elf-sections.txt
-      - name: Disassemble recovered native method offsets
+      - name: Disassemble recovered native method RVAs
         run: |
           set -euo pipefail
-          # Use LLVM's AArch64-capable disassembler; GNU objdump on the runner
-          # may be built without the AArch64 backend.
-          llvm-objdump --version | head -3 | tee report/llvm-objdump-version.txt
-          llvm-objdump -d --start-address=0x5486d80 --stop-address=0x5486f80 \
-            work/libil2cpp.so > report/PacketDispatcher.ReceivePacket.asm
-          llvm-objdump -d --start-address=0x54927a0 --stop-address=0x54929a0 \
-            work/libil2cpp.so > report/ProtoPacket.SendPacket.asm
+          llvm-objdump --version | head -3 | tee report/llvm-version.txt
+          llvm-objdump -d --start-address=0x548ae00 --stop-address=0x548b100 work/libil2cpp.so > report/PacketDispatcher.ReceivePacket.asm
+          llvm-objdump -d --start-address=0x5496790 --stop-address=0x5496950 work/libil2cpp.so > report/ProtoPacket.SendPacket.asm
           test -s report/PacketDispatcher.ReceivePacket.asm
           test -s report/ProtoPacket.SendPacket.asm
-      - name: Collect transport and protocol strings
+      - name: Collect native network strings
         run: |
           set -euo pipefail
-          strings -a -n 5 work/libil2cpp.so |
-            grep -Ei 'tcp|udp|socket|networkstream|connect|heartbeat|packet|protobuf|gateway|serverlist|server_list|encrypt|decrypt|compress|login|worldserver|gameserver|http' |
-            sort -u > report/native-network-strings.txt || true
+          strings -a -n 5 work/libil2cpp.so | grep -Ei 'tcp|udp|socket|networkstream|connect|heartbeat|packet|protobuf|gateway|serverlist|server_list|encrypt|decrypt|compress|login|worldserver|gameserver|http' | sort -u > report/native-network-strings.txt || true
           wc -l report/native-network-strings.txt
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
