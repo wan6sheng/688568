@@ -36,7 +36,7 @@ object GamePacketCodec {
 
     fun decode(
         frame: ByteArray,
-        xorKey: ByteArray? = null,
+        xorKey: ByteArray? = GameProtocolCrypto.keyCopy(),
         xorKeySize: Int = xorKey?.size ?: 0
     ): GamePacket {
         require(frame.size >= HEADER_SIZE) { "incomplete packet header" }
@@ -57,7 +57,7 @@ object GamePacketCodec {
     ): ByteArray {
         if (messageId in 1..4 || payload.isEmpty()) return payload.copyOf()
         require(xorKey != null && xorKey.isNotEmpty()) {
-            "XOR key is required for message ID $messageId; runtime game key is not bundled"
+            "XOR key is required for message ID $messageId"
         }
         require(xorKeySize in 1..xorKey.size) { "invalid XOR key size" }
         return ByteArray(payload.size) { index ->
