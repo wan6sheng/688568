@@ -6,8 +6,8 @@ import java.io.ByteArrayOutputStream
  * Outer packet codec recovered from the matching Zhuxian 2.1198.0 NetworkLogic:
  * [4-byte big-endian total length][2-byte big-endian message ID][payload].
  *
- * IDs 1..4 bypass the game's repeating XOR transform. Other IDs require the
- * runtime key; this class deliberately does not invent or embed one.
+ * IDs 1..4 bypass the game's repeating XOR transform. Other IDs use the
+ * recovered 8-byte ASCII key from GameProtocolCrypto.
  */
 data class GamePacket(val messageId: Int, val payload: ByteArray)
 
@@ -19,7 +19,7 @@ object GamePacketCodec {
     fun encode(
         messageId: Int,
         payload: ByteArray,
-        xorKey: ByteArray? = null,
+        xorKey: ByteArray? = GameProtocolCrypto.keyCopy(),
         xorKeySize: Int = xorKey?.size ?: 0
     ): ByteArray {
         require(messageId in 0..0xFFFF) { "messageId must fit in 2 bytes" }
