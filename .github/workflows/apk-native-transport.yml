@@ -84,6 +84,9 @@ jobs:
           llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716ab0 work/libil2cpp.so > report/BitConverter.short-int-and-network-order.asm
           llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
           for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
+          # Locate all app-code references to the static string consumed by XorCrypto's cctor.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -B4 -A6 -E 'adrp[[:space:]]+x[0-9]+, 0x8711000' > report/xor-key-static-page-xrefs.txt || true
+          wc -l report/xor-key-static-page-xrefs.txt
           for f in report/Game.SocketAPI.asm report/Game.XorCrypto.asm report/Game.SocketAPI.Connect.asm report/Game.SocketAPI.SendRecvPoll.asm report/Game.XorCrypto.key-init.asm; do test -s "$f"; done
           # Game-owned framing implementations: AutoTestNetwork and NetworkLogic.
           llvm-objdump -d --start-address=0x4957f18 --stop-address=0x4958e3c work/libil2cpp.so > report/AutoTestNetwork.full.asm
