@@ -41,14 +41,14 @@ jobs:
           apk = "work/game.apk"
           with zipfile.ZipFile(apk) as z:
               names = z.namelist()
-              dex = [n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\\.dex", n)]
+              dex = [n for n in names if re.fullmatch(r"classes(?:[0-9]+)?\.dex", n)]
               libs = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
               assets = [n for n in names if n.startswith("assets/")]
               with open("report/archive-summary.txt", "w") as f:
-                  f.write(f"APK entries: {len(names)}\\n")
-                  f.write(f"DEX files: {len(dex)}\\n" + "\\n".join(dex) + "\\n")
-                  f.write(f"Native libraries: {len(libs)}\\n" + "\\n".join(libs[:500]) + "\\n")
-                  f.write(f"Asset entries: {len(assets)}\\n" + "\\n".join(assets[:1000]) + "\\n")
+                  f.write(f"APK entries: {len(names)}\n")
+                  f.write(f"DEX files: {len(dex)}\n" + "\n".join(dex) + "\n")
+                  f.write(f"Native libraries: {len(libs)}\n" + "\n".join(libs[:500]) + "\n")
+                  f.write(f"Asset entries: {len(assets)}\n" + "\n".join(assets[:1000]) + "\n")
               os.makedirs("work/dex", exist_ok=True)
               for n in dex:
                   with open("work/dex/" + n.replace("/", "_"), "wb") as out:
@@ -62,8 +62,8 @@ jobs:
           python3 - <<'PY'
           import glob, re
           patterns = [
-              rb'https?://[^\\x00\\s"<>]{5,300}',
-              rb'(?i)[a-z0-9.-]+\\.(?:com|cn|net|org|io|app)(?:/[a-zA-Z0-9_./?=&%-]*)?',
+              rb'https?://[^\x00\s"<>]{5,300}',
+              rb'(?i)[a-z0-9.-]+\.(?:com|cn|net|org|io|app)(?:/[a-zA-Z0-9_./?=&%-]*)?',
               rb'(?i)(login|token|auth|user|vip|coin|gold|pay|order|server|config|role|player|recharge|shop)[A-Za-z0-9_./-]{0,80}',
           ]
           found = set()
@@ -76,7 +76,7 @@ jobs:
                           found.add(s[:400])
           with open("report/dex-string-clues.txt", "w") as f:
               for s in sorted(found):
-                  f.write(s + "\\n")
+                  f.write(s + "\n")
           print("Unique string clues:", len(found))
           PY
 
