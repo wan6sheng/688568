@@ -1,0 +1,74 @@
+name: Analyze Zhuxian Native Game Transport
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apk-native-transport.yml"
+permissions:
+  contents: read
+jobs:
+  native-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact target APK
+        run: |
+          set -euo pipefail
+          mkdir -p work report
+          curl --fail --location --show-error --retry 3 \
+            --output work/game.apk \
+            "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+          sha256sum work/game.apk | tee report/SHA256SUMS.txt
+      - name: Extract matching ARM64 IL2CPP binary
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile, os
+          src = "lib/arm64-v8a/libil2cpp.so"
+          with zipfile.ZipFile("work/game.apk") as z:
+              if src not in z.namelist():
+                  raise SystemExit("Missing " + src)
+              with z.open(src) as inp, open("work/libil2cpp.so", "wb") as out:
+                  while True:
+                      b = inp.read(8 * 1024 * 1024)
+                      if not b: break
+                      out.write(b)
+          print("Extracted bytes:", os.path.getsize("work/libil2cpp.so"))
+          PY
+          file work/libil2cpp.so | tee report/elf-file.txt
+          readelf -h work/libil2cpp.so > report/elf-header.txt
+          readelf -l work/libil2cpp.so > report/elf-load-segments.txt
+          readelf -S work/libil2cpp.so > report/elf-sections.txt
+      - name: Disassemble recovered native method offsets
+        run: |
+          set -euo pipefail
+          # Offsets are from dump.cs for this exact APK build.
+          # Keep windows bounded so artifacts remain readable.
+          objdump -D -b elf64-littleaarch64 -m aarch64 \
+            --start-address=0x5486d80 --stop-address=0x5486f80 \
+            work/libil2cpp.so > report/PacketDispatcher.ReceivePacket.asm || true
+          objdump -D -b elf64-littleaarch64 -m aarch64 \
+            --start-address=0x54927a0 --stop-address=0x54929a0 \
+            work/libil2cpp.so > report/ProtoPacket.SendPacket.asm || true
+          # Also preserve the ELF-aware disassembly attempt, which can expose
+          # relocation/section context more clearly than raw-address mode.
+          objdump -d --start-address=0x5486d80 --stop-address=0x5486f80 \
+            work/libil2cpp.so > report/PacketDispatcher.elf-disasm.asm || true
+          objdump -d --start-address=0x54927a0 --stop-address=0x54929a0 \
+            work/libil2cpp.so > report/ProtoPacket.elf-disasm.asm || true
+      - name: Collect transport and protocol strings
+        run: |
+          set -euo pipefail
+          strings -a -n 5 work/libil2cpp.so |
+            grep -Ei 'tcp|udp|socket|networkstream|connect|heartbeat|packet|protobuf|gateway|serverlist|server_list|encrypt|decrypt|compress|login|worldserver|gameserver|http' |
+            sort -u > report/native-network-strings.txt || true
+          wc -l report/native-network-strings.txt
+      - name: Upload native analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhuxian-native-transport-analysis
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
