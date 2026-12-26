@@ -3,7 +3,6 @@ plugins {
     kotlin("plugin.serialization") version "2.0.21"
     application
 }
-repositories { mavenCentral() }
 dependencies {
     implementation("io.ktor:ktor-server-core-jvm:2.3.12")
     implementation("io.ktor:ktor-server-cio-jvm:2.3.12")
