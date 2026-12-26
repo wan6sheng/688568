@@ -109,9 +109,9 @@ jobs:
           readelf -rW work/libil2cpp.so | grep -Ei '89ef8|89e9f|89ef9|89ea0' > report/MetadataUsage.class-object-relocations.txt || true
           # Trace the actual XorCrypto class object used by _Xor (global slot 0x86ebd28 -> VA 0x8a06908).
           # This is distinct from the metadata-usage resolver objects above.
-          xxd -g 8 -s 0x8a00908 -l 0x240 work/libil2cpp.so > report/XorCrypto.actual-class-object.hex
-          xxd -g 8 -s 0x8a009c0 -l 0x180 work/libil2cpp.so > report/XorCrypto.actual-class-plus-b8.hex
-          xxd -g 8 -s 0x86eafd28 -l 0x80 work/libil2cpp.so > report/XorCrypto.actual-global-slot.hex
+          xxd -g 8 -s 0x89fa908 -l 0x240 work/libil2cpp.so > report/XorCrypto.actual-class-object.hex
+          xxd -g 8 -s 0x89fa9c0 -l 0x180 work/libil2cpp.so > report/XorCrypto.actual-class-plus-b8.hex
+          xxd -g 8 -s 0x86dfd28 -l 0x80 work/libil2cpp.so > report/XorCrypto.actual-global-slot.hex
           readelf -rW work/libil2cpp.so | grep -Ei '86ebd28|86ebd30|86ebd38|8a06908|8a069c0|8a06a' > report/XorCrypto.actual-class-relocations.txt || true
           llvm-objdump -d --start-address=0x782f3bc --stop-address=0x782f620 work/libil2cpp.so > report/XorCrypto.key-static-initializer-A.asm
           llvm-objdump -d --start-address=0x762a004 --stop-address=0x762a2c0 work/libil2cpp.so > report/XorCrypto.key-static-initializer-B.asm
