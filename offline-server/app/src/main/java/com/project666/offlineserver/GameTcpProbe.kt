@@ -1,18 +1,34 @@
 package com.project666.offlineserver
 
-import java.io.ByteArrayOutputStream
+import android.util.Log
+import com.project666.offlineserver.protocol.CgCreateRoleDecoder
+import com.project666.offlineserver.protocol.CgLoginDecoder
+import com.project666.offlineserver.protocol.CgSelectRoleDecoder
+import com.project666.offlineserver.protocol.GamePacketCodec
+import com.project666.offlineserver.protocol.GamePacketStreamDecoder
+import com.project666.offlineserver.protocol.GameProtoWriter
+import com.project666.offlineserver.protocol.GcCreateRoleRetPayload
+import com.project666.offlineserver.protocol.GcLoginRetPayload
+import com.project666.offlineserver.protocol.GcSelectRoleRetPayload
+import com.project666.offlineserver.protocol.LocalTestRole
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 
 /**
- * Android-hosted probe for the recovered game TCP frame.
- * It replies to heartbeat packets only. Login and encrypted IDs are not accepted.
+ * Android-hosted local game-protocol test server.
+ * Supports heartbeat, local test login, in-memory role create/list/select.
+ * Scene bootstrap and world gameplay are deliberately not faked.
  */
 class GameTcpProbe(private val port: Int = 18081) {
     @Volatile private var running = false
     @Volatile private var listener: ServerSocket? = null
+    private val accounts = ConcurrentHashMap<String, CopyOnWriteArrayList<LocalTestRole>>()
+    private val roleIds = AtomicLong(System.currentTimeMillis() shl 12)
 
     fun start() {
         if (running) return
@@ -27,7 +43,7 @@ class GameTcpProbe(private val port: Int = 18081) {
                     }
                 }
             } catch (e: Exception) {
-                if (running) android.util.Log.e("GameTcpProbe", "Listener stopped", e)
+                if (running) Log.e("GameTcpProbe", "Listener stopped", e)
             } finally {
                 listener = null
                 running = false
@@ -44,10 +60,11 @@ class GameTcpProbe(private val port: Int = 18081) {
         socket.use { client ->
             client.tcpNoDelay = true
             client.soTimeout = 30_000
-            val decoder = FrameDecoder()
+            val decoder = GamePacketStreamDecoder()
             val input = client.getInputStream()
             val output = client.getOutputStream()
             val buffer = ByteArray(8192)
+            var accountName: String? = null
             try {
                 while (running) {
                     val count = input.read(buffer)
@@ -55,174 +72,90 @@ class GameTcpProbe(private val port: Int = 18081) {
                     if (count == 0) continue
                     for (packet in decoder.feed(buffer.copyOf(count))) {
                         when (packet.messageId) {
+                            1 -> {
+                                val login = CgLoginDecoder.decode(packet.payload)
+                                val name = login.accountName?.trim().orEmpty()
+                                if (name.isEmpty() || login.token.isNullOrBlank()) {
+                                    Log.i("GameTcpProbe", "CG_LOGIN missing account/token; closing test connection")
+                                    return
+                                }
+                                accountName = name
+                                val roles = accounts.computeIfAbsent(name) { CopyOnWriteArrayList() }
+                                output.write(GamePacketCodec.encode(2, GcLoginRetPayload(roles = roles).toPayload()))
+                                output.flush()
+                                Log.i("GameTcpProbe", "Accepted local test login; roleCount=${roles.size}")
+                            }
                             3 -> {
                                 val requestTime = parseHeartbeat(packet.payload)
                                 val payload = heartbeatResponse(requestTime, System.currentTimeMillis())
-                                output.write(encodeFrame(4, payload))
+                                output.write(GamePacketCodec.encode(4, payload))
                                 output.flush()
                             }
-                            1 -> {
-                                val credentials = parseCgLogin(packet.payload)
-                                if (!credentials.first.isNullOrBlank() && !credentials.second.isNullOrBlank()) {
-                                    // Explicit local test path: accept non-empty credentials, no official SDK validation.
-                                    output.write(encodeFrame(2, byteArrayOf(0x08, 0x00)))
-                                    output.flush()
-                                    android.util.Log.i("GameTcpProbe", "Accepted local test login; returned an empty role list")
-                                } else {
-                                    android.util.Log.i("GameTcpProbe", "CG_LOGIN missing account/token; closing test connection")
+                            23 -> {
+                                val account = accountName ?: return
+                                val request = CgCreateRoleDecoder.decode(packet.payload)
+                                val name = request.name?.trim().orEmpty()
+                                if (name.isEmpty() || request.sex == null || request.profession == null) {
+                                    Log.i("GameTcpProbe", "CG_CREATE_ROLE missing required fields")
                                     return
                                 }
+                                val roles = accounts.computeIfAbsent(account) { CopyOnWriteArrayList() }
+                                if (roles.size >= 4 || roles.any { it.name.equals(name, ignoreCase = true) }) {
+                                    Log.i("GameTcpProbe", "CG_CREATE_ROLE rejected by local test constraints")
+                                    return
+                                }
+                                val role = LocalTestRole(
+                                    guid = roleIds.incrementAndGet(),
+                                    name = name,
+                                    sex = request.sex,
+                                    profession = request.profession,
+                                    hairVisual = request.defaultHairVisual ?: 0,
+                                    faceVisual = request.defaultFaceVisual ?: 0,
+                                    bodyVisual = request.defaultBodyVisual ?: 0
+                                )
+                                roles += role
+                                output.write(GamePacketCodec.encode(26, GcCreateRoleRetPayload(role).toPayload()))
+                                output.flush()
+                                Log.i("GameTcpProbe", "Created local role guid=${role.guid}")
+                            }
+                            24 -> {
+                                val account = accountName ?: return
+                                val request = CgSelectRoleDecoder.decode(packet.payload)
+                                val role = accounts[account]?.firstOrNull { it.guid == request.roleGuid } ?: return
+                                output.write(GamePacketCodec.encode(25, GcSelectRoleRetPayload(playerGuid = role.guid).toPayload()))
+                                output.flush()
+                                Log.i("GameTcpProbe", "Selected local role guid=${role.guid}; scene bootstrap pending")
                             }
                             else -> {
-                                android.util.Log.i("GameTcpProbe", "Unsupported inbound message ID ${packet.messageId}; closing probe connection")
+                                Log.i("GameTcpProbe", "Unsupported inbound message ID ${packet.messageId}; scene/gameplay not implemented")
                                 return
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
-                android.util.Log.d("GameTcpProbe", "Client closed: ${e.message}")
+                Log.d("GameTcpProbe", "Client closed: ${e.message}")
             }
         }
-    }
-
-    private data class Packet(val messageId: Int, val payload: ByteArray)
-
-    private class FrameDecoder {
-        private var pending = ByteArray(0)
-        fun feed(chunk: ByteArray): List<Packet> {
-            if (chunk.isEmpty()) return emptyList()
-            require(pending.size.toLong() + chunk.size <= 524_288L) { "receive buffer limit exceeded" }
-            pending += chunk
-            val out = ArrayList<Packet>()
-            var consumed = 0
-            while (pending.size - consumed >= 4) {
-                val length = readInt(pending, consumed)
-                require(length in 6..262_144) { "invalid game packet length: $length" }
-                if (pending.size - consumed < length) break
-                val id = ((pending[consumed + 4].toInt() and 0xFF) shl 8) or
-                    (pending[consumed + 5].toInt() and 0xFF)
-                out += Packet(id, pending.copyOfRange(consumed + 6, consumed + length))
-                consumed += length
-            }
-            if (consumed > 0) pending = pending.copyOfRange(consumed, pending.size)
-            return out
-        }
-
-        private fun readInt(bytes: ByteArray, offset: Int): Int =
-            ((bytes[offset].toInt() and 0xFF) shl 24) or
-                ((bytes[offset + 1].toInt() and 0xFF) shl 16) or
-                ((bytes[offset + 2].toInt() and 0xFF) shl 8) or
-                (bytes[offset + 3].toInt() and 0xFF)
     }
 
     private fun parseHeartbeat(payload: ByteArray): Long {
-        var offset = 0
-        var milliseconds = 0L
-        fun varint(): Long {
-            var value = 0L
-            var shift = 0
-            while (shift < 64) {
-                require(offset < payload.size) { "truncated heartbeat payload" }
-                val b = payload[offset++].toInt() and 0xFF
-                value = value or ((b and 0x7F).toLong() shl shift)
-                if ((b and 0x80) == 0) return value
-                shift += 7
-            }
-            throw IllegalArgumentException("heartbeat varint too long")
-        }
-        while (offset < payload.size) {
-            val tag = varint().toInt()
-            require(tag != 0)
+        val r = com.project666.offlineserver.protocol.GameProtoReader(payload)
+        var timestamp = 0L
+        while (!r.done()) {
+            val tag = r.varint().toInt()
             when (tag ushr 3) {
-                1 -> { require((tag and 7) == 0); varint() }
-                2 -> { require((tag and 7) == 0); milliseconds = varint() }
-                else -> when (tag and 7) {
-                    0 -> varint()
-                    1 -> { require(payload.size - offset >= 8); offset += 8 }
-                    2 -> { val n = varint(); require(n >= 0 && n <= (payload.size - offset).toLong()); offset += n.toInt() }
-                    5 -> { require(payload.size - offset >= 4); offset += 4 }
-                    else -> throw IllegalArgumentException("unsupported heartbeat wire type")
-                }
+                1 -> { r.expect(tag, 0); r.varint() }
+                2 -> { r.expect(tag, 0); timestamp = r.varint() }
+                else -> r.skip(tag and 7)
             }
         }
-        return milliseconds
+        return timestamp
     }
 
-    private fun parseCgLogin(payload: ByteArray): Pair<String?, String?> {
-        var offset = 0
-        var accountName: String? = null
-        var token: String? = null
-        fun varint(): Long {
-            var value = 0L
-            var shift = 0
-            while (shift < 64) {
-                require(offset < payload.size) { "truncated CG_LOGIN varint" }
-                val b = payload[offset++].toInt() and 0xFF
-                value = value or ((b and 0x7F).toLong() shl shift)
-                if ((b and 0x80) == 0) return value
-                shift += 7
-            }
-            throw IllegalArgumentException("CG_LOGIN varint too long")
-        }
-        while (offset < payload.size) {
-            val tag = varint().toInt()
-            require(tag != 0) { "invalid CG_LOGIN tag" }
-            when (tag ushr 3) {
-                6, 7 -> {
-                    require((tag and 7) == 2) { "invalid CG_LOGIN credential wire type" }
-                    val length = varint()
-                    require(length >= 0 && length <= (payload.size - offset).toLong())
-                    val end = offset + length.toInt()
-                    val value = payload.copyOfRange(offset, end).toString(Charsets.UTF_8)
-                    if ((tag ushr 3) == 6) accountName = value else token = value
-                    offset = end
-                }
-                else -> when (tag and 7) {
-                    0 -> varint()
-                    1 -> { require(payload.size - offset >= 8); offset += 8 }
-                    2 -> {
-                        val length = varint()
-                        require(length >= 0 && length <= (payload.size - offset).toLong())
-                        offset += length.toInt()
-                    }
-                    5 -> { require(payload.size - offset >= 4); offset += 4 }
-                    else -> throw IllegalArgumentException("unsupported CG_LOGIN wire type")
-                }
-            }
-        }
-        return accountName to token
-    }
-
-    private fun heartbeatResponse(ansiMilliseconds: Long, serverTick: Long): ByteArray {
-        val out = ByteArrayOutputStream()
-        writeVarint(out, 0x08)
-        writeVarint(out, ansiMilliseconds)
-        writeVarint(out, 0x10)
-        writeVarint(out, serverTick)
-        return out.toByteArray()
-    }
-
-    private fun encodeFrame(messageId: Int, payload: ByteArray): ByteArray {
-        val length = payload.size + 6
-        require(length <= 262_144)
-        return ByteArray(length).also { frame ->
-            frame[0] = (length ushr 24).toByte()
-            frame[1] = (length ushr 16).toByte()
-            frame[2] = (length ushr 8).toByte()
-            frame[3] = length.toByte()
-            frame[4] = (messageId ushr 8).toByte()
-            frame[5] = messageId.toByte()
-            payload.copyInto(frame, 6)
-        }
-    }
-
-    private fun writeVarint(out: ByteArrayOutputStream, input: Long) {
-        var value = input
-        while ((value and -128L) != 0L) {
-            out.write((value.toInt() and 0x7F) or 0x80)
-            value = value ushr 7
-        }
-        out.write(value.toInt() and 0x7F)
-    }
+    private fun heartbeatResponse(clientTime: Long, serverTime: Long): ByteArray =
+        GameProtoWriter().also {
+            it.uint64(1, clientTime)
+            it.uint64(2, serverTime)
+        }.toByteArray()
 }
