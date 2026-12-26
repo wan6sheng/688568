@@ -3,7 +3,7 @@ package com.project666.server
 /** Decoder for the 17 fields confirmed in CG_LOGIN.Serialize in the target client. */
 object CgLoginDecoder {
     fun decode(payload: ByteArray): CgLogin {
-        val r = LoginProtoReader(payload)
+        val r = GameProtoReader(payload)
         var loginType: Int? = null; var gameVersion: Int? = null; var programVersion: Int? = null
         var forceEnter: Boolean? = null; var maxPacketId: Int? = null
         var accountName: String? = null; var token: String? = null; var bios: Int? = null
@@ -40,7 +40,7 @@ object CgLoginDecoder {
     }
 }
 
-private class LoginProtoReader(private val data: ByteArray) {
+internal class GameProtoReader(private val data: ByteArray) {
     private var offset = 0
     fun done() = offset == data.size
     fun varint(): Long {
