@@ -9,7 +9,11 @@ import kotlin.concurrent.thread
  * explicitly opt-in local test login that returns an empty role list. It does
  * not validate official SDK tokens or implement role creation/gameplay yet.
  */
-class GameTcpServer(\n    private val port: Int,\n    private val bindHost: String = "0.0.0.0",\n    private val allowLocalTestLogin: Boolean = System.getenv("GAME_TCP_ALLOW_TEST_LOGIN") == "true"\n) {
+class GameTcpServer(
+    private val port: Int,
+    private val bindHost: String = "0.0.0.0",
+    private val allowLocalTestLogin: Boolean = System.getenv("GAME_TCP_ALLOW_TEST_LOGIN") == "true"
+) {
     fun start() {
         require(port in 1..65535) { "GAME_TCP_PORT must be between 1 and 65535" }
         thread(name = "project666-game-tcp-accept", isDaemon = true) {
