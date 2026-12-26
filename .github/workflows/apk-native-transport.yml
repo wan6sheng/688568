@@ -95,7 +95,8 @@ jobs:
       - name: Find direct native calls to libc networking APIs
         run: |
           set -euo pipefail
-          llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -E 'bl[[:space:]].*<(socket|connect|send|sendmsg|recvfrom|recvmsg|poll|select|getaddrinfo)@plt>' > report/native-network-call-sites.txt || true
+          # Targeted network call-site scan: avoid disassembling the entire 147 MB IL2CPP image on every iteration.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x82ec200 --stop-address=0x82ee700 work/libil2cpp.so | grep -E 'bl[[:space:]].*<(socket|connect|send|sendmsg|recvfrom|recvmsg|poll|select|getaddrinfo)@plt>' > report/native-network-call-sites.txt || true
           wc -l report/native-network-call-sites.txt
           llvm-objdump -d --start-address=0x82ec200 --stop-address=0x82ed800 work/libil2cpp.so > report/native-socket-implementation.asm
           llvm-objdump -d --start-address=0x82ee500 --stop-address=0x82ee700 work/libil2cpp.so > report/native-socket-secondary.asm
