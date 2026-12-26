@@ -410,6 +410,8 @@ jobs:
           llvm-objdump -d --start-address=0x51e0a38 --stop-address=0x51e0f80 work/libil2cpp.so > report/NetworkLogic.endpoint-state-handoff.asm
           llvm-objdump -d --start-address=0x552ce7c --stop-address=0x552d558 work/libil2cpp.so > report/SocketAPI.Connect.full.asm
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B6 -A10 -E 'bl[[:space:]]+0x51e0a38' > report/NetworkLogic.endpoint-state-handoff.callers.txt || true
+          # Direct callers of NetworkLogic endpoint setter; capture callsite register setup.
+          grep -n -B18 -A12 -E 'bl[[:space:]]+0x4c5a744' work/app-code-index.asm > report/NetworkLogic.endpoint-setter.callers.txt || true
           # Candidate writes to endpoint-state fields; these are triage leads, not proof without object identity.
           grep -n -E 'str[[:space:]]+x[0-9]+, \[x[0-9]+, #0x68\]|str[[:space:]]+w[0-9]+, \[x[0-9]+, #0x70\]|stur[[:space:]]+x[0-9]+, \[x[0-9]+, #0x68\]' work/app-code-index.asm > report/endpoint-state-field-write-candidates.txt || true
           for f in report/NetworkLogic.endpoint-state-handoff.asm report/SocketAPI.Connect.full.asm; do test -s "$f"; done
