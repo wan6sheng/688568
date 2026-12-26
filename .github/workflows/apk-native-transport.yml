@@ -445,6 +445,15 @@ jobs:
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B16 -A20 -E '(bl|b)[[:space:]]+0x41c0[0-9a-f]+([[:space:]]|$)' > report/EndpointDispatch.caller-0x41c0.references.txt || true
           # Preserve the endpoint register setup and any nearby metadata/method-id loads.
           for f in report/EndpointDispatch.caller-0x41bf644.asm report/EndpointDispatch.caller-0x41c0eb0.asm; do test -s "$f"; done
+      - name: Trace alternate direct endpoint-capture caller (round 70)
+        run: |
+          set -euo pipefail
+          # Round 68 exposed an additional direct call at 0x449438c with x1=x22 and w2=w20.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4494100 --stop-address=0x4494500 work/libil2cpp.so > report/EndpointDispatch.alternate-caller-0x449438c.asm
+          # Search the full app-code image for references into this caller's entry neighborhood.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B18 -A22 -E '(bl|b)[[:space:]]+0x44943a8([[:space:]]|$)' > report/EndpointDispatch.alternate-caller-entry-xrefs.txt || true
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B18 -A22 -E '(bl|b)[[:space:]]+0x449438c([[:space:]]|$)' > report/EndpointDispatch.alternate-capture-call-xrefs.txt || true
+          for f in report/EndpointDispatch.alternate-caller-0x449438c.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
