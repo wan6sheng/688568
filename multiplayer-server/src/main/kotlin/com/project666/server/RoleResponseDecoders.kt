@@ -6,7 +6,15 @@ data class GcSelectRoleRet(
     val freezeMinute: Int? = null,
     val freezeReason: Int? = null,
     val startFreeze: Long? = null
-)
+) {
+    fun toPayload(): ByteArray = GameProtoWriter().also { w ->
+        result?.let { w.int32(1, it) }
+        playerGuid?.let { w.uint64(2, it) }
+        freezeMinute?.let { w.int32(3, it) }
+        freezeReason?.let { w.int32(4, it) }
+        startFreeze?.let { w.uint64(5, it) }
+    }.toByteArray()
+}
 
 data class GcCreateRoleRet(
     val createResult: Int? = null,
@@ -18,7 +26,19 @@ data class GcCreateRoleRet(
     val faceVisual: Int? = null,
     val bodyVisual: Int? = null,
     val createRoleTime: Long? = null
-)
+) {
+    fun toPayload(): ByteArray = GameProtoWriter().also { w ->
+        createResult?.let { w.int32(1, it) }
+        name?.let { w.string(2, it) }
+        sex?.let { w.int32(3, it) }
+        profession?.let { w.int32(4, it) }
+        guid?.let { w.uint64(5, it) }
+        hairVisual?.let { w.int32(6, it) }
+        faceVisual?.let { w.int32(7, it) }
+        bodyVisual?.let { w.int32(8, it) }
+        createRoleTime?.let { w.uint64(9, it) }
+    }.toByteArray()
+}
 
 object RoleResponseDecoders {
     fun decodeSelect(payload: ByteArray): GcSelectRoleRet {
