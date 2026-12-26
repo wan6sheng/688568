@@ -366,6 +366,37 @@ jobs:
           llvm-objdump -d --start-address=0x53e9c24 --stop-address=0x53e9d54 work/libil2cpp.so > report/MetadataUsage.resolver-full.asm
           llvm-objdump -d --start-address=0x552da48 --stop-address=0x552dae8 work/libil2cpp.so > report/XorCrypto.key-init-delegate-dispatch.asm
           for f in report/MetadataUsage.resolver-global-slot.hex report/MetadataUsage.resolver-object.hex report/MetadataUsage.resolver-object-plus-b8.hex report/MetadataUsage.resolver-full.asm report/XorCrypto.key-init-delegate-dispatch.asm; do test -s "$f"; done
+      - name: Recover frame helpers and bundled server-list candidates
+        run: |
+          set -euo pipefail
+          # Complete the byte-array integer readers used by NetworkLogic.ProcessInput.
+          llvm-objdump -d --start-address=0x77169f0 --stop-address=0x7716b80 work/libil2cpp.so > report/NetworkLogic.byte-array-readers.asm
+          # PlatformHelper.GetServerListPath target and LoginData static initialization.
+          llvm-objdump -d --start-address=0x467fd08 --stop-address=0x4680000 work/libil2cpp.so > report/PlatformHelper.server-list-path-target.asm
+          llvm-objdump -d --start-address=0x4778a10 --stop-address=0x47790a4 work/libil2cpp.so > report/LoginData.static-constructor-expanded.asm
+          llvm-objdump -d --start-address=0x476e220 --stop-address=0x4772c3c work/libil2cpp.so > report/LoginData.server-list-init-expanded.asm
+          # Inventory likely plain-text/config files bundled in the exact APK; extract only small candidates.
+          python3 - <<'PY'
+          import zipfile, os
+          apk = "work/game.apk"
+          needles = ("serverlist", "ios_test", "login_data", "logindata", "server_list")
+          exts = (".txt", ".json", ".xml", ".ini", ".cfg", ".bytes")
+          with zipfile.ZipFile(apk) as z:
+              hits = [i for i in z.infolist() if any(n in i.filename.lower() for n in needles)]
+              with open("report/apk-serverlist-candidate-inventory.txt", "w", encoding="utf-8") as out:
+                  for i in hits:
+                      out.write(f"{i.file_size}\\t{i.filename}\\n")
+              os.makedirs("report/serverlist-candidates", exist_ok=True)
+              for i in hits:
+                  if i.file_size <= 5 * 1024 * 1024 and i.filename.lower().endswith(exts):
+                      dest = os.path.join("report/serverlist-candidates", os.path.basename(i.filename))
+                      with z.open(i) as src, open(dest, "wb") as dst:
+                          dst.write(src.read())
+          print("Candidate entries:", len(hits))
+          PY
+          # Keep empty candidate inventories as valid evidence.
+          test -f report/apk-serverlist-candidate-inventory.txt
+          for f in report/NetworkLogic.byte-array-readers.asm report/PlatformHelper.server-list-path-target.asm report/LoginData.static-constructor-expanded.asm report/LoginData.server-list-init-expanded.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
