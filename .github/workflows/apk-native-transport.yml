@@ -106,6 +106,9 @@ jobs:
           llvm-objdump -d --start-address=0x73599c0 --stop-address=0x7359b20 work/libil2cpp.so > report/XorCrypto.static-data-init-full.asm
           llvm-objdump -d --start-address=0x4250c50 --stop-address=0x4250d40 work/libil2cpp.so > report/XorCrypto.metadata-entry-compare.asm
           grep -iE '8a9a990|8a7f500|8a05278|8711a50' report/dynamic-relocations.txt > report/XorCrypto.static-data-relocations.txt || true
+          # Ensure metadata is extracted before parsing usage tokens.
+          unzip -p work/game.apk assets/bin/Data/Managed/Metadata/global-metadata.dat > work/global-metadata.dat
+          test -s work/global-metadata.dat
           # Decode IL2CPP metadata-usage entries for the two XorCrypto cctor indices.
           python3 - <<'PY'
           import struct
