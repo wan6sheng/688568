@@ -99,6 +99,16 @@ jobs:
           # Correct VA-to-file-offset mapping for XorCrypto's global pointer (PT_LOAD delta 0x1000).
           xxd -g 1 -s 0x8710a50 -l 0x80 work/libil2cpp.so > report/XorCrypto.global-pointer-slot.hex
           xxd -g 1 -s 0x8a8e990 -l 0x200 work/libil2cpp.so > report/XorCrypto.metadata-usage-table-head.hex
+          # Follow the runtime metadata-usage table object used by helpers 0x53e9c24/0x53e9cd8.
+          # VA 0x870d118 relocates to 0x89fb878; VA 0x872ba18 relocates to 0x89f5f98.
+          # This RW segment maps VA to file offset VA-0xc000.
+          xxd -g 8 -s 0x89ef878 -l 0x200 work/libil2cpp.so > report/MetadataUsage.class-object-A.hex
+          xxd -g 8 -s 0x89e9f98 -l 0x200 work/libil2cpp.so > report/MetadataUsage.class-object-B.hex
+          xxd -g 8 -s 0x89ef930 -l 0x80 work/libil2cpp.so > report/MetadataUsage.class-A-plus-b8.hex
+          xxd -g 8 -s 0x89e9fb0 -l 0x80 work/libil2cpp.so > report/MetadataUsage.class-B-plus-b8.hex
+          readelf -rW work/libil2cpp.so | grep -Ei '89ef8|89e9f|89ef9|89ea0' > report/MetadataUsage.class-object-relocations.txt || true
+          llvm-objdump -d --start-address=0x782f3bc --stop-address=0x782f620 work/libil2cpp.so > report/XorCrypto.key-static-initializer-A.asm
+          llvm-objdump -d --start-address=0x762a004 --stop-address=0x762a2c0 work/libil2cpp.so > report/XorCrypto.key-static-initializer-B.asm
           xxd -g 1 -s 0x8a7e500 -l 0x80 work/libil2cpp.so > report/XorCrypto.metadata-usage-table-neighbor.hex
           readelf -lW work/libil2cpp.so > report/il2cpp.program-headers.txt
           readelf -SW work/libil2cpp.so > report/il2cpp.section-headers.txt
