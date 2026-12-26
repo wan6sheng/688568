@@ -65,3 +65,7 @@ The same package now includes `RoleResponseDecoders` for the recovered `GC_SELEC
 ## Character/NPC spawn decoders
 
 `SpawnPacketDecoders` now decodes the nested `_CHARBASEATTR` object and the first 15 `GC_CREATE_PLAYER` fields plus all seven `GC_CREATE_NPC` fields. It exposes server/data IDs, names, positions, facing, movement speed, level and HP/MP for initial world-entity reconstruction. The later player appearance/VIP/team fields are not fully modeled yet.
+
+## Recovered server-list parser
+
+`GameServerListParser` reads the seven-column tab-delimited primary server record and the separate IPv6 record keyed by `serverIndex`. This is the client's configuration format, not the game-world packet protocol. It can be used to prepare a private test server entry once the client-side local/remote list source is redirected.
