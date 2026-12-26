@@ -45,3 +45,55 @@ data class CgSelectRole(
         packageName?.let { w.string(4, it) }
     }.toByteArray()
 }
+
+object CgCreateRoleDecoder {
+    fun decode(payload: ByteArray): CgCreateRole {
+        val r = GameProtoReader(payload)
+        var name: String? = null; var sex: Int? = null; var profession: Int? = null
+        var hair: Int? = null; var face: Int? = null; var body: Int? = null
+        var activation: String? = null; var story: Int? = null
+        var adId: String? = null; var adChannel: String? = null
+        var packageName: String? = null; var ornament: Boolean? = null
+        while (!r.done()) {
+            val tag = r.varint().toInt()
+            require(tag != 0) { "invalid protobuf tag" }
+            when (tag ushr 3) {
+                1 -> { r.expect(tag, 2); name = r.string() }
+                2 -> { r.expect(tag, 0); sex = r.varint().toInt() }
+                3 -> { r.expect(tag, 0); profession = r.varint().toInt() }
+                4 -> { r.expect(tag, 0); hair = r.varint().toInt() }
+                5 -> { r.expect(tag, 0); face = r.varint().toInt() }
+                6 -> { r.expect(tag, 0); body = r.varint().toInt() }
+                7 -> { r.expect(tag, 2); activation = r.string() }
+                8 -> { r.expect(tag, 0); story = r.varint().toInt() }
+                9 -> { r.expect(tag, 2); adId = r.string() }
+                10 -> { r.expect(tag, 2); adChannel = r.string() }
+                11 -> { r.expect(tag, 2); packageName = r.string() }
+                12 -> { r.expect(tag, 0); ornament = r.varint() != 0L }
+                else -> r.skip(tag and 7)
+            }
+        }
+        return CgCreateRole(name, sex, profession, hair, face, body, activation, story,
+            adId, adChannel, packageName, ornament)
+    }
+}
+
+object CgSelectRoleDecoder {
+    fun decode(payload: ByteArray): CgSelectRole {
+        val r = GameProtoReader(payload)
+        var guid: Long? = null; var adId: String? = null
+        var adChannel: String? = null; var packageName: String? = null
+        while (!r.done()) {
+            val tag = r.varint().toInt()
+            require(tag != 0) { "invalid protobuf tag" }
+            when (tag ushr 3) {
+                1 -> { r.expect(tag, 0); guid = r.varint() }
+                2 -> { r.expect(tag, 2); adId = r.string() }
+                3 -> { r.expect(tag, 2); adChannel = r.string() }
+                4 -> { r.expect(tag, 2); packageName = r.string() }
+                else -> r.skip(tag and 7)
+            }
+        }
+        return CgSelectRole(guid, adId, adChannel, packageName)
+    }
+}
