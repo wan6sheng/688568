@@ -141,3 +141,43 @@ Deserializer RVA `0x59174d8`; the first 15 tag comparisons map to these metadata
 | 15 | interactState | int | 0x78 | 0 |
 
 The full player message declares many more attributes, including VIP level/cost level, title, team, guild, duel and appearance fields. They are not all mapped in this first-field table. The nested `_CHARBASEATTR` carries core spawn state such as server ID, data ID, position, name, facing direction, movement speed, level and HP/MP; its tag map is the next extraction target.
+
+## Nested character base attributes — _CHARBASEATTR
+
+The run-27 artifact confirms the nested base-attribute serializer at RVA `0x5912138` and deserializer at RVA `0x5910800`. This is the shared spawn-state object inside both `GC_CREATE_PLAYER` and `GC_CREATE_NPC`.
+
+| Field | Name | Type | Tag | Wire |
+|---:|---|---|---:|---|
+| 1 | serverId | int | 0x08 | 0 |
+| 2 | dataId | int | 0x10 | 0 |
+| 3 | posX | float | 0x1D | 5 (fixed32) |
+| 4 | posZ | float | 0x25 | 5 (fixed32) |
+| 5 | curforce | int | 0x28 | 0 |
+| 6 | name | string | 0x32 | 2 |
+| 7 | facedir | float | 0x3D | 5 (fixed32) |
+| 8 | isDie | bool | 0x40 | 0 |
+| 9 | movespeed | float | 0x4D | 5 (fixed32) |
+| 10 | curLevel | int | 0x50 | 0 |
+| 11 | curHp | int | 0x58 | 0 |
+| 12 | curMp | int | 0x60 | 0 |
+| 13 | curXP | int | 0x68 | 0 |
+| 14 | MaxHp | int | 0x70 | 0 |
+| 15 | MaxMp | int | 0x78 | 0 |
+| 16 | MaxXp | int | 0x80 | 0 |
+| 17 | stealthLeve | int | 0x88 | 0 |
+| 18 | flystat | bool | 0x90 | 0 |
+| 19 | height | float | 0x9D | 5 (fixed32) |
+| 20 | bindparent | int | 0xA0 | 0 |
+| 21 | bindchildren | List<int> | 0xA8 | 0 (repeated) |
+| 22 | isInCombat | bool | 0xB0 | 0 |
+| 23 | showCombat | int | 0xB8 | 0 |
+| 24 | effectId | List<int> | 0xC0 | 0 (repeated) |
+| 25 | inhalfstealth | bool | 0xC8 | 0 |
+| 26 | tussockid | int | 0xD0 | 0 |
+| 27 | tussockinsighttime | int | 0xD8 | 0 |
+| 28 | infakestealth | bool | 0xE0 | 0 |
+| 29 | materialId | List<int> | 0xE8 | 0 (repeated) |
+| 30 | posY | float | 0xF5 | 5 (fixed32) |
+| 31 | canbeselebyimpact | bool | 0xF8 | 0 |
+
+The nested message now exposes the core spawn attributes required to represent a visible character: server ID, data ID, name, position (X/Z/Y), facing, movement speed, level and HP/MP. Fields 32 onward exist in the metadata declaration but are not claimed as mapped by this first serializer pass.
