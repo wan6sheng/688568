@@ -69,3 +69,7 @@ The same package now includes `RoleResponseDecoders` for the recovered `GC_SELEC
 ## Recovered server-list parser
 
 `GameServerListParser` reads the seven-column tab-delimited primary server record and the separate IPv6 record keyed by `serverIndex`. This is the client's configuration format, not the game-world packet protocol. It can be used to prepare a private test server entry once the client-side local/remote list source is redirected.
+
+## CG_LOGIN packet decoder
+
+`CgLoginDecoder` parses the 17 known fields of inbound message ID 1 using the field numbers and wire types recovered from the target client's `CG_LOGIN.Serialize` method. It exposes the account name and token only to the caller; server logging must never print token contents. This is schema support, not official authentication or an implementation of the account-validation service.
