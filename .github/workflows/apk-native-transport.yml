@@ -351,6 +351,20 @@ jobs:
           llvm-objdump -d --no-show-raw-insn --start-address=0x51c0000 --stop-address=0x51c4000 work/libil2cpp.so | grep -E 'bl[[:space:]]+0x51c2ab0|bl[[:space:]]+0x51bfb38' > report/XorCrypto.static-assignment-callers.txt || true
           readelf -rW work/libil2cpp.so | grep -E '86ebd28|86ebd30|86ebd38|8711a50|8711a58|8711a60' > report/XorCrypto.key-global-relocations.txt || true
           for f in report/XorCrypto.key-static-assignment-target.asm report/XorCrypto.key-metadata-assignment-target.asm report/XorCrypto.key-usage-resolver.asm report/XorCrypto.key-init-and-use-full.asm; do test -s "$f"; done
+      - name: Inspect runtime metadata usage resolver object chain
+        run: |
+          set -euo pipefail
+          # Resolver global slot at VA 0x870D118 and its relocated object at VA 0x89FB878.
+          xxd -g 8 -s 0x8701118 -l 0x80 work/libil2cpp.so > report/MetadataUsage.resolver-global-slot.hex
+          xxd -g 8 -s 0x89EF878 -l 0x200 work/libil2cpp.so > report/MetadataUsage.resolver-object.hex
+          xxd -g 8 -s 0x89EF930 -l 0x100 work/libil2cpp.so > report/MetadataUsage.resolver-object-plus-b8.hex
+          # Nearby metadata objects previously observed in the resolver path.
+          xxd -g 8 -s 0x89E9F98 -l 0x180 work/libil2cpp.so > report/MetadataUsage.neighbor-object.hex
+          xxd -g 8 -s 0x89E9FB0 -l 0x100 work/libil2cpp.so > report/MetadataUsage.neighbor-object-plus-b8.hex
+          readelf -rW work/libil2cpp.so | grep -E '870d118|89fb878|89fb930|89f5f98|89f5fb0' > report/MetadataUsage.resolver-relocations.txt || true
+          llvm-objdump -d --start-address=0x53e9c24 --stop-address=0x53e9d54 work/libil2cpp.so > report/MetadataUsage.resolver-full.asm
+          llvm-objdump -d --start-address=0x552da48 --stop-address=0x552dae8 work/libil2cpp.so > report/XorCrypto.key-init-delegate-dispatch.asm
+          for f in report/MetadataUsage.resolver-global-slot.hex report/MetadataUsage.resolver-object.hex report/MetadataUsage.resolver-object-plus-b8.hex report/MetadataUsage.resolver-full.asm report/XorCrypto.key-init-delegate-dispatch.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
