@@ -43,3 +43,9 @@ The builders preserve optional-field presence (nullable values) and do not inven
 ## Partial login-response decoder
 
 `GcLoginRetDecoder` now parses the first 15 recovered `GC_LOGIN_RET` fields: result/error values and initial role GUID/name/profession/level/sex/appearance lists. Unknown later fields are skipped so the parser can tolerate additional server fields. This is intentionally a partial decoder; later world/scene fields are not yet modeled.
+
+## Optional original-protocol TCP probe
+
+Set `GAME_TCP_PORT=<port>` when starting the service to enable a separate TCP listener alongside the WebSocket prototype. The TCP listener uses the recovered six-byte game frame and can answer message ID 3 heartbeat requests with message ID 4 responses.
+
+It deliberately closes connections on `CG_LOGIN` (message ID 1): account/token validation, server-side role data, and the full login response are not implemented. It is a protocol transport probe, not yet a compatible private server. The listening port is an operator-selected test port; it is not claimed to be the game's original production port.
