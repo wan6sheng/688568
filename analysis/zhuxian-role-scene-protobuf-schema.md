@@ -103,3 +103,41 @@ Serializer RVA `0x590fcf8`; tags recovered from the wider run-26 disassembly con
 - Message IDs 23–26 are above 4 and therefore pass through the client's XOR transform. The actual runtime XOR key remains unresolved, so these payload schemas do not yet produce client-usable encrypted packets.
 - Role creation and selection result semantics, role persistence, server IDs, map bootstrap, and subsequent scene packets are not implemented or verified.
 - These findings recover client packet structure; they do not prove that a compatible server can authenticate or enter the world.
+
+## NPC spawn — GC_CREATE_NPC (message ID 34)
+
+Deserializer RVA `0x5913620`; all seven declared fields have corresponding tag comparisons in the captured method:
+
+| Field | Name | Type | Tag | Wire |
+|---:|---|---|---:|---|
+| 1 | charBaseAttr | `_CHARBASEATTR` | 0x0A | 2 |
+| 2 | isBorn | bool | 0x10 | 0 |
+| 3 | NpcTitle | string | 0x1A | 2 |
+| 4 | huntdragonscore | int | 0x20 | 0 |
+| 5 | borntime | int | 0x28 | 0 |
+| 6 | behaviorid | int | 0x30 | 0 |
+| 7 | curbehaviorstate | int | 0x38 | 0 |
+
+## Player spawn — GC_CREATE_PLAYER (message ID 35), first 15 fields
+
+Deserializer RVA `0x59174d8`; the first 15 tag comparisons map to these metadata fields:
+
+| Field | Name | Type | Tag | Wire |
+|---:|---|---|---:|---|
+| 1 | charBaseAttr | `_CHARBASEATTR` | 0x0A | 2 |
+| 2 | sceneInst | int | 0x10 | 0 |
+| 3 | sceneClass | int | 0x18 | 0 |
+| 4 | guid | ulong | 0x20 | 0 |
+| 5 | curProfession | int | 0x28 | 0 |
+| 6 | titlename | string | 0x32 | 2 |
+| 7 | MountID | int | 0x38 | 0 |
+| 8 | CurTitleID | int | 0x40 | 0 |
+| 9 | GuildGuid | ulong | 0x48 | 0 |
+| 10 | SexType | int | 0x50 | 0 |
+| 11 | BodyVisualId | int | 0x58 | 0 |
+| 12 | WeaponVisualId | int | 0x60 | 0 |
+| 13 | TalismanVisualId | int | 0x68 | 0 |
+| 14 | FaceVisualId | int | 0x70 | 0 |
+| 15 | interactState | int | 0x78 | 0 |
+
+The full player message declares many more attributes, including VIP level/cost level, title, team, guild, duel and appearance fields. They are not all mapped in this first-field table. The nested `_CHARBASEATTR` carries core spawn state such as server ID, data ID, position, name, facing direction, movement speed, level and HP/MP; its tag map is the next extraction target.
