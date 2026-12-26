@@ -80,6 +80,10 @@ jobs:
           llvm-objdump -d --start-address=0x552ce7c --stop-address=0x552d558 work/libil2cpp.so > report/Game.SocketAPI.Connect.asm
           llvm-objdump -d --start-address=0x552d558 --stop-address=0x552d7d0 work/libil2cpp.so > report/Game.SocketAPI.SendRecvPoll.asm
           llvm-objdump -d --start-address=0x552da48 --stop-address=0x552db30 work/libil2cpp.so > report/Game.XorCrypto.key-init.asm
+          llvm-objdump -d --start-address=0x552dae8 --stop-address=0x552dc80 work/libil2cpp.so > report/Game.XorCrypto.static-constructor.asm
+          llvm-objdump -d --start-address=0x7716640 --stop-address=0x7716ab0 work/libil2cpp.so > report/BitConverter.short-int-and-network-order.asm
+          llvm-objdump -d --start-address=0x7d624a4 --stop-address=0x7d62564 work/libil2cpp.so > report/IPAddress.network-byte-order.asm
+          for f in report/Game.XorCrypto.static-constructor.asm report/BitConverter.short-int-and-network-order.asm report/IPAddress.network-byte-order.asm; do test -s "$f"; done
           for f in report/Game.SocketAPI.asm report/Game.XorCrypto.asm report/Game.SocketAPI.Connect.asm report/Game.SocketAPI.SendRecvPoll.asm report/Game.XorCrypto.key-init.asm; do test -s "$f"; done
           # Game-owned framing implementations: AutoTestNetwork and NetworkLogic.
           llvm-objdump -d --start-address=0x4957f18 --stop-address=0x4958e3c work/libil2cpp.so > report/AutoTestNetwork.full.asm
