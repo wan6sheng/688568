@@ -406,6 +406,13 @@ jobs:
           llvm-objdump -d --start-address=0x7d63848 --stop-address=0x7d63b80 work/libil2cpp.so > report/SocketAPI.endpoint-helper.asm
           llvm-objdump -d --start-address=0x77a565c --stop-address=0x77a58a0 work/libil2cpp.so > report/ServerList.field-conversion-helper.asm
           llvm-objdump -d --start-address=0x4688ee8 --stop-address=0x4688fc0 work/libil2cpp.so > report/NetworkLogic.endpoint-string-helper.asm
+          # Follow NetworkLogic's endpoint/state handoff and SocketAPI.Connect's full body.
+          llvm-objdump -d --start-address=0x51e0a38 --stop-address=0x51e0f80 work/libil2cpp.so > report/NetworkLogic.endpoint-state-handoff.asm
+          llvm-objdump -d --start-address=0x552ce7c --stop-address=0x552d558 work/libil2cpp.so > report/SocketAPI.Connect.full.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B6 -A10 -E 'bl[[:space:]]+0x51e0a38' > report/NetworkLogic.endpoint-state-handoff.callers.txt || true
+          # Candidate writes to endpoint-state fields; these are triage leads, not proof without object identity.
+          grep -n -E 'str[[:space:]]+x[0-9]+, \[x[0-9]+, #0x68\]|str[[:space:]]+w[0-9]+, \[x[0-9]+, #0x70\]|stur[[:space:]]+x[0-9]+, \[x[0-9]+, #0x68\]' work/app-code-index.asm > report/endpoint-state-field-write-candidates.txt || true
+          for f in report/NetworkLogic.endpoint-state-handoff.asm report/SocketAPI.Connect.full.asm; do test -s "$f"; done
           # Caller inventories from the already generated app-code index; zero matches are valid.
           grep -n -B5 -A8 -E 'bl[[:space:]]+0x552ce7c' work/app-code-index.asm > report/SocketAPI.Connect.callers.txt || true
           grep -n -B5 -A8 -E 'bl[[:space:]]+0x4c5a744|bl[[:space:]]+0x4c5a930' work/app-code-index.asm > report/NetworkLogic.connect-entry.callers.txt || true
