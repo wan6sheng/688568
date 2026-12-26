@@ -59,6 +59,41 @@ class GameTcpServerIntegrationTest {
         }
     }
 
+
+    @Test
+    fun heartbeatRequestReceivesProtocolHeartbeatResponse() {
+        val port = ServerSocket(0).use { it.localPort }
+        GameTcpServer(port = port, bindHost = "127.0.0.1", allowLocalTestLogin = true).start()
+        connectEventually(port).use { client ->
+            client.soTimeout = 5_000
+            val requestTime = 1_735_689_600_123L
+            client.getOutputStream().write(
+                GamePacketCodec.encode(3, XxRequestHeartbeat(ansiTime = 1_735_689_600, ansiMillisecondsTime = requestTime).toPayload())
+            )
+            client.getOutputStream().flush()
+            val packet = GamePacketCodec.decode(readFrame(client.getInputStream()))
+            assertEquals(4, packet.messageId)
+            val response = decodeHeartbeatResponse(packet.payload)
+            assertEquals(requestTime, response.first)
+            assertTrue(response.second > 0L)
+        }
+    }
+
+    private fun decodeHeartbeatResponse(payload: ByteArray): Pair<Long?, Long?> {
+        val reader = GameProtoReader(payload)
+        var ansi: Long? = null
+        var tick: Long? = null
+        while (!reader.done()) {
+            val tag = reader.varint().toInt()
+            when (tag ushr 3) {
+                1 -> { reader.expect(tag, 0); ansi = reader.varint() }
+                2 -> { reader.expect(tag, 0); tick = reader.varint() }
+                else -> reader.skip(tag and 7)
+            }
+        }
+        return ansi to tick
+    }
+
     private fun connectEventually(port: Int): Socket {
         var last: Exception? = null
         repeat(40) {
