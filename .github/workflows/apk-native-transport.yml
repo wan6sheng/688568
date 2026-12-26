@@ -412,6 +412,11 @@ jobs:
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -n -B6 -A10 -E 'bl[[:space:]]+0x51e0a38' > report/NetworkLogic.endpoint-state-handoff.callers.txt || true
           # Direct callers of NetworkLogic endpoint setter; capture callsite register setup.
           # Round 65: full-image direct xrefs to the endpoint writer.
+          # Round 66: disassemble the sole direct tail-call site and surrounding caller body.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x46f9e00 --stop-address=0x46fa220 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-caller-0x46fa0e4.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4c5a600 --stop-address=0x4c5ac20 work/libil2cpp.so > report/NetworkLogic.endpoint-writer-and-connect-context.asm
+          # Collect every nearby branch/call reference to the caller's address and port sources.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x46f9e00 --stop-address=0x46fa220 work/libil2cpp.so | grep -n -E 'ldr|ldur|str|stur|bl|b[[:space:]]' > report/NetworkLogic.endpoint-writer-caller-register-flow.txt || true
           llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -n -B14 -A12 -E '(bl|b)[[:space:]]+0x4c5a744([[:space:]]|$)' > report/NetworkLogic.endpoint-state-writer.full-xrefs.txt || true
           grep -n -B18 -A12 -E 'bl[[:space:]]+0x4c5a744' work/app-code-index.asm > report/NetworkLogic.endpoint-setter.callers.txt || true
           # Candidate writes to endpoint-state fields; these are triage leads, not proof without object identity.
