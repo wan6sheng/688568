@@ -146,9 +146,30 @@ jobs:
           xxd -g 1 -s 0x89d7660 -l 0x100 work/libil2cpp.so > report/LoginDataErrorUrl.string-object.hex
           # XorCrypto .cctor reads an ASCII key string through static global 0x8711a50.
           # Its RELATIVE relocation target is 0x8a9a990 (file offset 0x8a8e990).
-          xxd -g 1 -s 0x8a92990 -l 0x100 work/libil2cpp.so > report/XorCrypto.key-string-object.hex
+          xxd -g 1 -s 0x8a8e990 -l 0x100 work/libil2cpp.so > report/XorCrypto.key-string-object.hex
           xxd -g 1 -s 0x8709a50 -l 0x40 work/libil2cpp.so > report/XorCrypto.key-source-pointer.hex
           grep -iE '8711a50|8711a58|8711a60' report/dynamic-relocations.txt > report/XorCrypto.key-relocations.txt || true
+          python3 - <<'PY'
+          import struct
+          data = open("work/libil2cpp.so", "rb").read()
+          targets = [
+              ("LoginDataUrl", 0x89d79d0),
+              ("LoginDataCrashUrl", 0x8a0d7b0),
+              ("LoginDataErrorUrl", 0x89d7660),
+              ("XorCryptoKeySource", 0x8a8e990),
+          ]
+          with open("report/decoded-static-strings.txt", "w", encoding="utf-8") as out:
+              for name, offset in targets:
+                  try:
+                      length = struct.unpack_from("<i", data, offset + 0x10)[0]
+                      if 0 <= length <= 256 and offset + 0x14 + length * 2 <= len(data):
+                          value = data[offset + 0x14:offset + 0x14 + length * 2].decode("utf-16le", errors="replace")
+                          out.write(f"{name} length={length} value={value!r}\\n")
+                      else:
+                          out.write(f"{name} invalid_string_length={length}\\n")
+                  except Exception as exc:
+                      out.write(f"{name} decode_error={exc}\\n")
+          PY
           grep -iE '86e5bb0|476ddc8|476de50' report/dynamic-relocations.txt > report/LoginDataUrl.relocations.txt || true
           llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 work/libil2cpp.so | grep -E 'bl[[:space:]]+0x476ddc8|bl[[:space:]]+0x476de50|bl[[:space:]]+0x476e220' > report/LoginDataUrl.method-callers.txt || true
           for f in report/LoginData.static-constructor.asm report/LoginData.url-properties.asm report/PlatformHelper.server-list-path.asm; do test -s "$f"; done
