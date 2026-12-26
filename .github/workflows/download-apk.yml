@@ -7,7 +7,7 @@ on:
         description: "APK download URL"
         required: true
         type: string
-        default: "https://github.com/wan6sheng/688568/releases/download/untagged-ecaec98869b09c276961/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
+        default: "https://github.com/wan6sheng/688568/releases/download/0.0.1/laohu_Android_ZS_2_1198_0_202611111506_zx_4.7.37_30_signed.apk"
 
 permissions:
   contents: read
