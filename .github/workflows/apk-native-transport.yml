@@ -97,6 +97,11 @@ jobs:
           set -euo pipefail
           llvm-objdump -d --no-show-raw-insn work/libil2cpp.so | grep -E 'bl[[:space:]].*<(socket|connect|send|sendmsg|recvfrom|recvmsg|poll|select|getaddrinfo)@plt>' > report/native-network-call-sites.txt || true
           wc -l report/native-network-call-sites.txt
+          llvm-objdump -d --start-address=0x82ec200 --stop-address=0x82ed800 work/libil2cpp.so > report/native-socket-implementation.asm
+          llvm-objdump -d --start-address=0x82ee500 --stop-address=0x82ee700 work/libil2cpp.so > report/native-socket-secondary.asm
+          llvm-objdump -d --start-address=0x82a9d00 --stop-address=0x82a9e40 work/libil2cpp.so > report/native-select-caller.asm
+          llvm-objdump -d --start-address=0x82e0c80 --stop-address=0x82e0e00 work/libil2cpp.so > report/native-poll-caller.asm
+          for f in report/native-socket-implementation.asm report/native-socket-secondary.asm report/native-select-caller.asm report/native-poll-caller.asm; do test -s "$f"; done
       - name: Collect native network strings
         run: |
           set -euo pipefail
