@@ -36,7 +36,7 @@ fun main() {
         }
         routing {
             get("/health") {
-                call.respond(mapOf("ok" to true, "service" to "project666-multiplayer-prototype", "playersOnline" to players.size))
+                call.respondText("""{"ok":true,"service":"project666-multiplayer-prototype","playersOnline":${players.size}}""", io.ktor.http.ContentType.Application.Json)
             }
             get("/") {
                 call.respondText("Project666 multiplayer prototype. WebSocket endpoint: /ws")
