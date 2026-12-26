@@ -1,26 +1,5 @@
 package com.project666.server
 
-/** Parsed fields from the client's message-ID 1 CG_LOGIN packet. Never log token values. */
-data class CgLogin(
-    val loginType: Int? = null,
-    val gameVersion: Int? = null,
-    val programVersion: Int? = null,
-    val forceEnter: Boolean? = null,
-    val maxPacketId: Int? = null,
-    val accountName: String? = null,
-    val token: String? = null,
-    val bios: Int? = null,
-    val biMac: String? = null,
-    val rapidValidateCode: Int? = null,
-    val autoSelectRoleGuid: Long? = null,
-    val onePushId: String? = null,
-    val accountActivation: String? = null,
-    val mediaId: Int? = null,
-    val phoneModel: String? = null,
-    val mumu: Boolean? = null,
-    val deviceType: Int? = null
-)
-
 /** Decoder for the 17 fields confirmed in CG_LOGIN.Serialize in the target client. */
 object CgLoginDecoder {
     fun decode(payload: ByteArray): CgLogin {
