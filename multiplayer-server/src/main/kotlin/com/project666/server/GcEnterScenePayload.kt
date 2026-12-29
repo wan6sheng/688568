@@ -3,8 +3,16 @@ package com.project666.server
 import java.io.ByteArrayOutputStream
 
 /**
- * GC_ENTER_SCENE (message ID 32), encoded from the recovered 13-field schema.
- * This is a payload builder; message ID 32 framing/XOR is applied by GamePacketCodec.
+ * EXPERIMENTAL payload builder for GC_ENTER_SCENE (message ID 32).
+ *
+ * Important: the APK metadata confirms the 13 CLR field names/types, but the
+ * protobuf tag numbers/wire types have not yet been recovered from the native
+ * serializer. The 1..13 tags below are a provisional hypothesis used only by
+ * the local self-roundtrip test. Do not send this payload to the original
+ * client or claim wire compatibility until serializer RVAs are traced.
+ *
+ * Outer frame/XOR is applied by GamePacketCodec; that layer is separately
+ * confirmed for this APK build.
  */
 data class GcEnterScenePayload(
     val sceneClass: Int? = null,
