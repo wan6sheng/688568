@@ -17,13 +17,12 @@ The native deserializer at RVA `0x590f0dc` reads a protobuf tag into `w25`, then
 | 6 | posX (float) | 5 fixed32 | 0x35 | compares 0x35; stores s0 at +0x44, presence +0x40 |
 | 7 | posZ (float) | 5 fixed32 | 0x3d | compares 0x3d; stores s0 at +0x4c, presence +0x48 |
 | 8 | posY (float) | 5 fixed32 | 0x45 | compares 0x45; stores s0 at +0x54, presence +0x50 |
-| 9 | creat eroletime (int64) | 0 varint | 0x48 | compares 0x48; stores x0 at +0x60, presence +0x58 |
+| 9 | createroletime (int64) | 0 varint | 0x48 | compares 0x48; stores x0 at +0x60, presence +0x58 |
 | 10 | shenwutier (int32) | 0 varint | 0x50 | compares 0x50; stores w0 at +0x6c, presence +0x68 |
 | 11 | serverversion (string) | 2 length-delimited | 0x5a | string reader at 0x590f334; stores +0x78, presence +0x70 |
 | 12 | servercompilerdatetime (string) | 2 length-delimited | 0x62 | string/length-delimited dispatch at 0x590f4e8; stores +0x88, presence +0x80 |
 | 13 | worldbossLevel (int32) | 0 varint | 0x68 | compares 0x68; stores w0 at +0x94, presence +0x90 |
 
-Correction: field 9 is named `createroletime` (not “creat eroletime”); the space above is typographical only.
 
 ### Native method details
 
