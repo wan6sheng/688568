@@ -10,21 +10,19 @@ SHA-256: `4a3c83b11023d94032991f22af15d3aa84768156d221c68a82864a3a29e83a8f`
 - Message ID 33 is `CG_ENTER_SCENE_OK`.
 - Message IDs 34 and 35 are `GC_CREATE_NPC` and `GC_CREATE_PLAYER`.
 
-## Implemented experimentally
+## Implemented and native-confirmed
 
-- `GcEnterScenePayload.kt` encodes a provisional mapping of fields 1..13.
-- `GcEnterSceneDecoder.kt` decodes the same provisional mapping.
-- `GcEnterScenePayloadTest.kt` checks that this encoder and decoder agree and that the payload survives outer frame encode/decode.
+- `GcEnterScenePayload.kt` encodes all 13 fields using field numbers and wire types recovered from the native `GC_ENTER_SCENE` deserializer at RVA `0x590f0dc`.
+- `GC_ENTER_SCENE` mapping: fields 1–5, 9–10 and 13 are varints; fields 6–8 are fixed32 floats; fields 11–12 are length-delimited strings; field 4 is repeated int32.
+- `CG_ENTER_SCENE_OK` serializer constants confirm tags `0x08`, `0x10`, `0x1a`, `0x22`, `0x2a`, `0x32`, `0x38`, and `0x40` for its eight declared fields.
+- `GcEnterScenePayloadTest.kt` now includes golden-byte assertions for every scene field/tag, repeated values, float wire bytes, and the outer frame round-trip.
 
-## Critical limitation
+## Remaining limitations
 
-The CLR declarations do **not** contain protobuf field numbers. The 1..13 tags in the Kotlin encoder/decoder are a hypothesis, not a recovered schema. The unit test is a self-consistency test only; it cannot establish that the original client will accept the payload.
-
-Therefore:
-- Do not send this provisional scene payload to an original client as if it were confirmed.
-- Do not treat successful test execution as scene-entry compatibility.
-- Keep the encoder isolated until native serializer bodies at the recovered GC_ENTER_SCENE serializer RVAs are analyzed.
-- Next recover protobuf tags/wire types for GC_ENTER_SCENE and CG_ENTER_SCENE_OK, then GC_CREATE_PLAYER/GC_CREATE_NPC before wiring scene spawn into the TCP server.
+- Native tag recovery confirms the wire schema, not the correct runtime values or required-field combination for a valid scene entry.
+- The current self-test and golden bytes do not establish original-client scene compatibility.
+- `GC_CREATE_PLAYER` and `GC_CREATE_NPC` still need complete field mapping and server-side payload implementations before faithful scene entity replication.
+- Scene resource readiness/order and the original client's actual `CG_ENTER_SCENE_OK` response still need integration validation.
 
 ## Transport facts remain separately confirmed
 
