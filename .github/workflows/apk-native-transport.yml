@@ -481,6 +481,16 @@ jobs:
           grep -n -B20 -A24 -E 'bl[[:space:]]+0x552ce7c' work/app-code-index.asm > report/round72-SocketAPI-Connect-callers-expanded.txt || true
           grep -n -B20 -A24 -E 'bl[[:space:]]+0x51e0a38' work/app-code-index.asm > report/round72-endpoint-handoff-callers-expanded.txt || true
           for f in report/round72-SocketAPI-Connect-caller-context.asm report/round72-endpoint-state-handoff-wide.asm report/round72-endpoint-capture-writer-wide.asm report/round72-serverlist-parser-fields.asm report/round72-serverlist-field-conversion.asm report/round72-address-conversion.asm; do test -s "$f"; done
+      - name: Trace alternate endpoint source object (round 71)
+        run: |
+          set -euo pipefail
+          # Expand the complete caller around 0x449438c to recover x20 construction and its caller.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4493b00 --stop-address=0x44943a8 work/libil2cpp.so > report/EndpointDispatch.alternate-source-object.round71.asm
+          # Capture references to likely caller entry and the object-producing helper calls in this range.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x4000000 --stop-address=0x6000000 | grep -n -B20 -A24 -E '(bl|b)[[:space:]]+0x4493(b[0-9a-f]+|c[0-9a-f]+|d[0-9a-f]+|e[0-9a-f]+|f[0-9a-f]+)([[:space:]]|$)' > report/EndpointDispatch.alternate-source-object-xrefs.round71.txt || true
+          # Include adjacent endpoint object field reads/writes and references around the constructor.
+          grep -n -B12 -A18 -E '449438c|4494338|449432c|449430c|44942c8' report/EndpointDispatch.alternate-source-object.round71.asm > report/EndpointDispatch.alternate-source-object-field-flow.round71.txt
+          test -s report/EndpointDispatch.alternate-source-object.round71.asm
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
