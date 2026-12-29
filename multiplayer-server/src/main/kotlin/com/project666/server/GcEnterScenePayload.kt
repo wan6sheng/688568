@@ -3,16 +3,15 @@ package com.project666.server
 import java.io.ByteArrayOutputStream
 
 /**
- * EXPERIMENTAL payload builder for GC_ENTER_SCENE (message ID 32).
+ * Payload builder for GC_ENTER_SCENE (message ID 32).
  *
- * Important: the APK metadata confirms the 13 CLR field names/types, but the
- * protobuf tag numbers/wire types have not yet been recovered from the native
- * serializer. The 1..13 tags below are a provisional hypothesis used only by
- * the local self-roundtrip test. Do not send this payload to the original
- * client or claim wire compatibility until serializer RVAs are traced.
+ * The field numbers and wire types below are now confirmed against the
+ * matching ARM64 IL2CPP GC_ENTER_SCENE Deserialize body at RVA 0x590f0dc.
+ * The decoder dispatches tags 0x08, 0x10, 0x18, 0x20, 0x28, 0x35,
+ * 0x3d, 0x45, 0x48, 0x50, 0x5a, 0x62 and 0x68 to the corresponding
+ * field storage/presence offsets. The repeated int field 4 is tag 0x20.
  *
- * Outer frame/XOR is applied by GamePacketCodec; that layer is separately
- * confirmed for this APK build.
+ * Outer frame/XOR is applied by GamePacketCodec.
  */
 data class GcEnterScenePayload(
     val sceneClass: Int? = null,
