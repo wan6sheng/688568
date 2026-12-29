@@ -491,6 +491,17 @@ jobs:
           # Include adjacent endpoint object field reads/writes and references around the constructor.
           grep -n -B12 -A18 -E '449438c|4494338|449432c|449430c|44942c8' report/EndpointDispatch.alternate-source-object.round71.asm > report/EndpointDispatch.alternate-source-object-field-flow.round71.txt
           test -s report/EndpointDispatch.alternate-source-object.round71.asm
+      - name: Recover scene protobuf serializer tags (round 74)
+        run: |
+          set -euo pipefail
+          # GC_ENTER_SCENE deserializers: recover protobuf tags/wire types from native method bodies.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x590effc --stop-address=0x590f740 work/libil2cpp.so > report/SceneProto.GC_ENTER_SCENE.deserialize.asm
+          # Client acknowledgement serializer and nearby overloads.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x590ff80 --stop-address=0x59103a0 work/libil2cpp.so > report/SceneProto.CG_ENTER_SCENE_OK.serialize.asm
+          # NPC/player entity deserializers are next scene bootstrap requirements.
+          llvm-objdump -d --no-show-raw-insn --start-address=0x591354c --stop-address=0x5913a20 work/libil2cpp.so > report/SceneProto.GC_CREATE_NPC.deserialize.asm
+          llvm-objdump -d --no-show-raw-insn --start-address=0x59174d8 --stop-address=0x59194a0 work/libil2cpp.so > report/SceneProto.GC_CREATE_PLAYER.deserialize.asm
+          for f in report/SceneProto.GC_ENTER_SCENE.deserialize.asm report/SceneProto.CG_ENTER_SCENE_OK.serialize.asm report/SceneProto.GC_CREATE_NPC.deserialize.asm report/SceneProto.GC_CREATE_PLAYER.deserialize.asm; do test -s "$f"; done
       - name: Upload native analysis
         uses: actions/upload-artifact@v4
         with:
